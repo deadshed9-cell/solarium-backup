@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sea of Cortez: Depth and Elevation</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10140f;
+        --ink: #e6e1d6;
+        --muted: #a39b8c;
+        --line: #2c3328;
+        --brass: #c6a15a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 Georgia, "Iowan Old Style", serif;
+      }
+      main {
+        width: min(960px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 64px;
+      }
+      a { color: var(--brass); }
+      h1 {
+        margin: 12px 0 8px;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+      .lede { max-width: 38rem; color: var(--muted); }
+      figure {
+        margin: 28px 0 0;
+        padding: 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #070a08;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      figcaption {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .credit {
+        margin-top: 28px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .back {
+        display: inline-block;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="../">Solarium hub</a>
+      <h1>Sea of Cortez: Depth and Elevation</h1>
+      <p class="lede">The gulf from the seafloor to the land around it, then a closer look at the Midriff Islands.</p>
+
+      <figure>
+        <img src="./sea-of-cortez-topo-bathy.png" alt="Sea of Cortez, seafloor depth and land height" />
+        <figcaption>The whole gulf. Seafloor depth and land height together.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="./midriff-islands.png" alt="Midriff Islands, home of the fishing bat Myotis vivesi" />
+        <figcaption>The Midriff Islands, home of the fishing bat Myotis vivesi.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="./3d-relief.png" alt="Three-dimensional relief of the Sea of Cortez" onerror="this.parentElement.style.display='none'" />
+        <figcaption>A relief view of the same water and land.</figcaption>
+      </figure>
+
+      <p class="credit">Elevation data: NOAA ETOPO / GEBCO</p>
+      <a class="back" href="../">Back to Solarium</a>
+    </main>
+  </body>
+</html>
