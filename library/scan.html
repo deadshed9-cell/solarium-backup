@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Scan book pages with your camera and send them to The Archivist for the public library." />
+  <title>Scan a Book · Library</title>
+  <style>
+    :root {
+      --bg: #0c0c10; --panel: #16161c; --border: #2a2a35;
+      --text: #e8e8f0; --dim: #8a8a9a; --accent: #6c5ce7; --accent2: #00cec9;
+      --focus: #38bdf8; --green: #2ecc71; --red: #e74c3c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; min-height: 100vh; }
+    :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--accent); color: #fff; padding: 8px 12px; z-index: 50; }
+    .skip:focus { left: 8px; top: 8px; }
+    header.top { border-bottom: 1px solid var(--border); background: #121218; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; }
+    .brand h1 span { color: var(--accent2); }
+    .brand p { font-size: 0.8rem; color: var(--dim); }
+    nav.links { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav.links a, .btn, button.btn { display: inline-block; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+    nav.links a { padding: 6px 12px; font-size: 0.85rem; }
+    nav.links a:hover, .btn:hover { border-color: var(--accent); }
+    nav.links a[aria-current="page"] { border-color: var(--accent2); color: var(--accent2); }
+    .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn.sec { border-color: var(--accent2); }
+    .btn.dan { color: #ff8a80; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.small { padding: 4px 9px; font-size: 0.78rem; }
+    main { max-width: 900px; margin: 0 auto; padding: 18px; }
+    .privacy { background: rgba(0,206,201,0.08); border: 1px solid rgba(0,206,201,0.4); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 16px; }
+    section.step { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; scroll-margin-top: 12px; }
+    section.step h2 { font-size: 1.15rem; margin-bottom: 6px; }
+    section.step h2 .n { display: inline-block; background: var(--accent); color: #fff; border-radius: 50%; width: 1.6em; height: 1.6em; text-align: center; line-height: 1.6em; font-size: 0.85em; margin-right: 6px; }
+    .hint { color: var(--dim); font-size: 0.85rem; margin-bottom: 10px; }
+    .hint a, p a, li a { color: var(--accent2); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--dim); margin-bottom: 4px; }
+    .field input, .field select, textarea { width: 100%; background: #0f0f14; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 1rem; font-family: inherit; }
+    .field.full { grid-column: 1 / -1; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    input[type=file].hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+    #live-wrap { margin-top: 10px; }
+    #live-wrap[hidden] { display: none; }
+    #live-video { width: 100%; max-height: 60vh; background: #000; border-radius: 10px; border: 1px solid var(--border); }
+    ol.thumbs { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+    ol.thumbs li { background: #0f0f14; border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    ol.thumbs img { width: 100%; height: 170px; object-fit: contain; background: #000; border-radius: 6px; }
+    .thumb-label { font-size: 0.8rem; color: var(--dim); text-align: center; }
+    .thumb-btns { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+    .prog { margin-top: 6px; }
+    .bar { height: 8px; background: #0f0f14; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.2s; }
+    .prog-label { font-size: 0.75rem; color: var(--dim); }
+    #text { min-height: 360px; font-family: Georgia, "Noto Serif", serif; font-size: 1.02rem; line-height: 1.6; resize: vertical; }
+    #editor-note { min-height: 70px; resize: vertical; }
+    #status, #send-status, #save-status { font-size: 0.85rem; color: var(--dim); }
+    .ok { color: var(--green) !important; }
+    .err { color: #ff8a80 !important; }
+    .out-name { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; color: var(--accent2); }
+    footer { text-align: center; color: var(--dim); font-size: 0.78rem; padding: 22px 12px 30px; }
+    footer a { color: var(--accent2); }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <h1>📷 Scan a Book <span>· Library</span></h1>
+      <p>Scan pages with your camera and send them to <span data-curator>The Archivist</span></p>
+    </div>
+    <nav class="links" aria-label="Site links">
+      <a href="./">Library</a>
+      <a href="scan.html" aria-current="page">Scan</a>
+      <a href="guide.html">Guide</a>
+      <a href="scanning-booklet.pdf">Booklet (PDF)</a>
+      <a href="https://deadshed9-cell.github.io/archivist-guide/">Instructions site</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="privacy" role="note"><strong>Privacy:</strong> Your photos and text stay on this device until you choose to share or download them. This page does not upload anything. Reading the text loads the text-recognition program from the internet, but your photos are not sent with it.</p>
+
+    <section class="step" id="step1" aria-labelledby="s1h">
+      <h2 id="s1h"><span class="n" aria-hidden="true">1</span>Book details</h2>
+      <p class="hint">Fill in what you know. Only the title is needed.</p>
+      <div class="form-grid">
+        <div class="field"><label for="f-title">Title</label><input id="f-title" type="text" autocomplete="off" required /></div>
+        <div class="field"><label for="f-author">Author</label><input id="f-author" type="text" autocomplete="off" /></div>
+        <div class="field"><label for="f-year">Year</label><input id="f-year" type="text" inputmode="numeric" autocomplete="off" /></div>
+        <div class="field"><label for="f-tags">Tags (separated by commas)</label><input id="f-tags" type="text" autocomplete="off" placeholder="history, essays" /></div>
+        <div class="field full"><label for="f-rights">Rights</label>
+          <select id="f-rights" aria-describedby="rights-hint">
+            <option value="public-domain">Public domain</option>
+            <option value="own">Own work (written by <span data-curator>The Archivist</span>)</option>
+            <option value="other" selected>Other / not sure</option>
+          </select>
+          <p class="hint" id="rights-hint">Public-domain books and own works can be published as full text. Other books are published as a summary, notes, and short excerpts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="step2" aria-labelledby="s2h">
+      <h2 id="s2h"><span class="n" aria-hidden="true">2</span>Capture pages</h2>
+      <p class="hint">One page per photo. Lay the page flat, use daylight, fill the frame, and hold steady. Photos are kept only while this page is open.</p>
+      <div class="row">
+        <button type="button" class="btn pri" id="btn-camera">📷 Take photo</button>
+        <input class="hidden-input" type="file" id="in-camera" accept="image/*" capture="environment" multiple aria-label="Take a photo with the camera" tabindex="-1" />
+        <button type="button" class="btn" id="btn-gallery">🖼️ Choose photos</button>
+        <input class="hidden-input" type="file" id="in-gallery" accept="image/*" multiple aria-label="Choose photos from the gallery or files" tabindex="-1" />
+        <button type="button" class="btn sec" id="btn-live" hidden>🎥 Live camera view</button>
+      </div>
+      <div id="live-wrap" hidden>
+        <video id="live-video" autoplay playsinline muted aria-label="Live camera preview"></video>
+        <div class="row">
+          <button type="button" class="btn pri" id="btn-snap">Capture this page</button>
+          <button type="button" class="btn" id="btn-live-stop">Close camera</button>
+        </div>
+      </div>
+      <p id="page-count" class="hint" role="status" aria-live="polite">No pages yet.</p>
+      <ol class="thumbs" id="thumbs" aria-label="Captured pages"></ol>
+    </section>
+
+    <section class="step" id="step3" aria-labelledby="s3h">
+      <h2 id="s3h"><span class="n" aria-hidden="true">3</span>Read text</h2>
+      <p class="hint">The page reads the text in your photos on this device. Large photos are shrunk first so it goes faster. The first time, it downloads the English language data, which needs internet.</p>
+      <div class="row">
+        <button type="button" class="btn pri" id="btn-ocr">Read text from pages</button>
+        <button type="button" class="btn" id="btn-ocr-stop" hidden>Stop</button>
+      </div>
+      <div id="progress" aria-label="Reading progress"></div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="field" style="margin-top:10px">
+        <label for="text">Text (you can fix mistakes here)</label>
+        <textarea id="text" spellcheck="true" placeholder="The text from your pages will appear here, with --- Page N --- between pages."></textarea>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label for="editor-note">Editor's note (optional)</label>
+        <textarea id="editor-note" placeholder="Anything The Archivist should know, e.g. 'pages 12–14 are missing'."></textarea>
+      </div>
+      <p id="save-status" aria-live="polite"></p>
+    </section>
+
+    <section class="step" id="step4" aria-labelledby="s4h">
+      <h2 id="s4h"><span class="n" aria-hidden="true">4</span>Send to <span data-curator>The Archivist</span></h2>
+      <p class="hint">This makes one file, <span class="out-name" id="out-name">scan.md</span>, with the book details at the top and the text below. Share it to the Grok Bot app or attach it in chat. If the text came out poorly, also send the photos.</p>
+      <div class="row">
+        <button type="button" class="btn pri" id="btn-send">Send to <span data-curator>The Archivist</span></button>
+        <button type="button" class="btn" id="btn-download">Download .md file</button>
+        <button type="button" class="btn sec" id="btn-zip">Download photos (zip)</button>
+      </div>
+      <p id="send-status" role="status" aria-live="polite"></p>
+      <div class="row" style="margin-top:14px">
+        <button type="button" class="btn small dan" id="btn-reset">Start a new scan (clear this one)</button>
+      </div>
+    </section>
+
+    <p class="hint">Need help? Read the <a href="scanning-booklet.pdf">scanning booklet (PDF)</a>, the <a href="guide.html#camera">Scanning with your camera</a> section of the guide, or the <a href="https://deadshed9-cell.github.io/archivist-guide/">instructions site</a>.</p>
+  </main>
+  <footer>Scanned books are published by <span data-curator>The Archivist</span> · <a href="./">Library</a> · <a href="guide.html">Guide</a></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var KEY = 'library-scan-v1';
+    var MAX_SIDE = 2000;
+    var curator = 'The Archivist';
+    var pages = []; // {id, blob, url, name}
+    var nextId = 1;
+    var worker = null, stopRequested = false;
+    var $ = function (id) { return document.getElementById(id); };
+    var fields = { title: $('f-title'), author: $('f-author'), year: $('f-year'), tags: $('f-tags'), rights: $('f-rights'), text: $('text'), editor_note: $('editor-note') };
+
+    function setStatus(el, msg, cls) { el.textContent = msg; el.className = cls || ''; }
+
+    // ---- curator ----
+    fetch('config.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
+      if (cfg && typeof cfg.curator === 'string' && cfg.curator.trim()) {
+        curator = cfg.curator.trim();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-curator]'), function (el) { el.textContent = curator; });
+      }
+    }).catch(function () {});
+
+    // ---- autosave (metadata + text only) ----
+    function save() {
+      var d = {};
+      Object.keys(fields).forEach(function (k) { d[k] = fields[k].value; });
+      try { localStorage.setItem(KEY, JSON.stringify(d)); setStatus($('save-status'), 'Saved on this device ' + new Date().toLocaleTimeString()); } catch (e) {}
+      updateOutName();
+    }
+    function restore() {
+      try {
+        var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (!d) return;
+        Object.keys(fields).forEach(function (k) { if (typeof d[k] === 'string') fields[k].value = d[k]; });
+        if (d.text || d.title) setStatus($('save-status'), 'Restored your last scan details and text. Photos are not kept after a refresh.');
+      } catch (e) {}
+    }
+    Object.keys(fields).forEach(function (k) { fields[k].addEventListener('input', save); fields[k].addEventListener('change', save); });
+
+    function slug(s) {
+      return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 60) || 'scan';
+    }
+    function updateOutName() { $('out-name').textContent = slug(fields.title.value) + '.md'; }
+
+    // ---- pages ----
+    function addFiles(list) {
+      var added = 0;
+      Array.prototype.forEach.call(list || [], function (f) {
+        if (!f || (f.type && f.type.indexOf('image/') !== 0)) return;
+        pages.push({ id: nextId++, blob: f, url: URL.createObjectURL(f), name: f.name || 'photo.jpg' });
+        added++;
+      });
+      if (added) renderThumbs();
+    }
+    function renderThumbs() {
+      var ol = $('thumbs');
+      ol.innerHTML = '';
+      pages.forEach(function (p, i) {
+        var li = document.createElement('li');
+        var img = document.createElement('img');
+        img.src = p.url; img.alt = 'Page ' + (i + 1);
+        var lab = document.createElement('div'); lab.className = 'thumb-label'; lab.textContent = 'Page ' + (i + 1);
+        var btns = document.createElement('div'); btns.className = 'thumb-btns';
+        function mk(txt, label, fn, disabled, cls) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (cls ? ' ' + cls : '');
+          b.textContent = txt; b.setAttribute('aria-label', label + ' page ' + (i + 1)); b.disabled = !!disabled;
+          b.addEventListener('click', fn); return b;
+        }
+        btns.appendChild(mk('◀', 'Move earlier', function () { move(i, -1); }, i === 0));
+        btns.appendChild(mk('▶', 'Move later', function () { move(i, 1); }, i === pages.length - 1));
+        btns.appendChild(mk('Delete', 'Delete', function () { remove(i); }, false, 'dan'));
+        var prog = document.createElement('div'); prog.className = 'prog'; prog.id = 'prog-' + p.id;
+        prog.innerHTML = '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Reading progress for page ' + (i + 1) + '"><div></div></div><div class="prog-label"></div>';
+        li.appendChild(img); li.appendChild(lab); li.appendChild(btns); li.appendChild(prog);
+        ol.appendChild(li);
+      });
+      $('page-count').textContent = pages.length ? pages.length + ' page' + (pages.length === 1 ? '' : 's') + ' ready.' : 'No pages yet.';
+    }
+    function move(i, d) {
+      var j = i + d; if (j < 0 || j >= pages.length) return;
+      var t = pages[i]; pages[i] = pages[j]; pages[j] = t; renderThumbs();
+      var btns = $('thumbs').children[j].querySelectorAll('button');
+      if (btns.length) btns[d < 0 ? 0 : 1].focus();
+    }
+    function remove(i) { var u = pages[i].url; pages.splice(i, 1); renderThumbs(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); }
+
+    $('btn-camera').addEventListener('click', function () { $('in-camera').click(); });
+    $('btn-gallery').addEventListener('click', function () { $('in-gallery').click(); });
+    ['in-camera', 'in-gallery'].forEach(function (id) {
+      $(id).addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+    });
+
+    // ---- optional live camera ----
+    var stream = null;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('btn-live').hidden = false;
+    $('btn-live').addEventListener('click', function () {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } }, audio: false })
+        .then(function (s) { stream = s; $('live-video').srcObject = s; $('live-wrap').hidden = false; })
+        .catch(function (e) { setStatus($('page-count'), 'Could not open the live camera (' + (e && e.name || 'error') + '). Use "Take photo" instead.', 'err'); });
+    });
+    function stopLive() {
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      stream = null; $('live-video').srcObject = null; $('live-wrap').hidden = true;
+    }
+    $('btn-live-stop').addEventListener('click', stopLive);
+    $('btn-snap').addEventListener('click', function () {
+      var v = $('live-video'); if (!v.videoWidth) return;
+      var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      c.toBlob(function (b) { if (b) { b.name = 'page-' + nextId + '.jpg'; addFiles([b]); } }, 'image/jpeg', 0.92);
+    });
+    window.addEventListener('pagehide', stopLive);
+
+    // ---- OCR ----
+    function downscale(blob) {
+      return new Promise(function (resolve) {
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        img.onload = function () {
+          var w = img.naturalWidth, h = img.naturalHeight, m = Math.max(w, h);
+          if (m <= MAX_SIDE) { URL.revokeObjectURL(url); resolve(blob); return; }
+          var s = MAX_SIDE / m;
+          var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+          var ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { resolve(b || blob); }, 'image/jpeg', 0.92);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(blob); };
+        img.src = url;
+      });
+    }
+    function setProg(p, frac, label) {
+      var el = $('prog-' + p.id); if (!el) return;
+      var pct = Math.round(Math.max(0, Math.min(1, frac)) * 100);
+      el.querySelector('.bar > div').style.width = pct + '%';
+      el.querySelector('.bar').setAttribute('aria-valuenow', String(pct));
+      el.querySelector('.prog-label').textContent = label || (pct + '%');
+    }
+    var currentPage = null;
+    function onProgress(m) {
+      if (!currentPage) return;
+      if (m.status === 'recognizing text') setProg(currentPage, m.progress, 'Reading ' + Math.round(m.progress * 100) + '%');
+      else setProg(currentPage, 0.02, m.status);
+    }
+    $('btn-ocr').addEventListener('click', async function () {
+      if (!pages.length) { setStatus($('status'), 'Add at least one page photo first.', 'err'); return; }
+      if (!window.Tesseract) { setStatus($('status'), 'The text reader could not load. Check your internet connection and reload.', 'err'); return; }
+      var hadText = fields.text.value.trim().length > 0;
+      if (hadText && !confirm('Replace the text in the box with newly read text?')) return;
+      stopRequested = false;
+      $('btn-ocr').disabled = true; $('btn-ocr-stop').hidden = false;
+      pages.forEach(function (p) { setProg(p, 0, 'Waiting'); });
+      var out = [];
+      try {
+        setStatus($('status'), 'Loading the text reader…');
+        worker = await Tesseract.createWorker('eng', 1, { logger: onProgress });
+        for (var i = 0; i < pages.length; i++) {
+          if (stopRequested) break;
+          var p = pages[i];
+          currentPage = p;
+          setProg(p, 0.02, 'Preparing');
+          var img = await downscale(p.blob);
+          var res = await worker.recognize(img);
+          setProg(p, 1, 'Done');
+          out.push('--- Page ' + (i + 1) + ' ---\n\n' + String(res.data.text || '').trim());
+          setStatus($('status'), 'Read ' + (i + 1) + ' of ' + pages.length + ' pages.');
+        }
+        fields.text.value = out.join('\n\n');
+        save();
+        setStatus($('status'), stopRequested ? 'Stopped. Text from the finished pages is in the box.' : 'Finished. Check the text and fix any mistakes.', 'ok');
+      } catch (e) {
+        if (out.length) { fields.text.value = out.join('\n\n'); save(); }
+        setStatus($('status'), 'Reading failed: ' + (e && e.message ? e.message : e), 'err');
+      } finally {
+        currentPage = null;
+        if (worker) { try { await worker.terminate(); } catch (e) {} worker = null; }
+        $('btn-ocr').disabled = false; $('btn-ocr-stop').hidden = true;
+      }
+    });
+    $('btn-ocr-stop').addEventListener('click', function () { stopRequested = true; });
+
+    // ---- output ----
+    function yq(s) { return '"' + String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ') + '"'; }
+    function countPages(text) {
+      var m = text.match(/^--- Page \d+ ---$/gm);
+      return m ? m.length : pages.length;
+    }
+    function buildMd() {
+      var today = new Date(); var ds = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      var tags = fields.tags.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+      var text = fields.text.value.replace(/\r\n?/g, '\n').trim();
+      var fm = ['---',
+        'title: ' + yq(fields.title.value.trim()),
+        'author: ' + yq(fields.author.value.trim()),
+        'year: ' + yq(fields.year.value.trim()),
+        'tags: [' + tags.map(yq).join(', ') + ']',
+        'rights: ' + fields.rights.value,
+        'editor_note: ' + yq(fields.editor_note.value.trim()),
+        'pages: ' + countPages(text),
+        'scanned: ' + ds,
+        '---', ''];
+      return fm.join('\n') + '\n' + text + '\n';
+    }
+    function downloadBlob(blob, name) {
+      var a = document.createElement('a'); var url = URL.createObjectURL(blob);
+      a.href = url; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    }
+    function checkReady() {
+      if (!fields.title.value.trim()) { setStatus($('send-status'), 'Please add a title in Step 1.', 'err'); fields.title.focus(); return false; }
+      if (!fields.text.value.trim() && !pages.length) { setStatus($('send-status'), 'There is no text yet. Read the text in Step 3, or send the photos as a zip.', 'err'); return false; }
+      return true;
+    }
+    $('btn-download').addEventListener('click', function () {
+      if (!checkReady()) return;
+      var name = slug(fields.title.value) + '.md';
+      downloadBlob(new Blob([buildMd()], { type: 'text/markdown' }), name);
+      setStatus($('send-status'), 'Downloaded ' + name + '. Attach it in chat to send it to ' + curator + '.', 'ok');
+    });
+    $('btn-send').addEventListener('click', async function () {
+      if (!checkReady()) return;
+      var name = slug(fields.title.value) + '.md';
+      var file = new File([buildMd()], name, { type: 'text/markdown' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: fields.title.value.trim() });
+          setStatus($('send-status'), 'Shared ' + name + '.', 'ok');
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') { setStatus($('send-status'), 'Sharing was cancelled.'); return; }
+        }
+      }
+      downloadBlob(file, name);
+      setStatus($('send-status'), 'Sharing files is not available here, so ' + name + ' was downloaded. Attach it in chat to send it to ' + curator + '.', 'ok');
+    });
+    function extOf(p, i) {
+      var t = p.blob.type || '';
+      if (t === 'image/png') return 'png';
+      if (t === 'image/webp') return 'webp';
+      return 'jpg';
+    }
+    $('btn-zip').addEventListener('click', async function () {
+      if (!pages.length) { setStatus($('send-status'), 'There are no photos to zip. Photos are not kept after a refresh, so add them again.', 'err'); return; }
+      if (!window.JSZip) { setStatus($('send-status'), 'The zip tool could not load. Check your internet connection and reload.', 'err'); return; }
+      try {
+        var zip = new JSZip();
+        pages.forEach(function (p, i) { zip.file('page-' + String(i + 1).padStart(2, '0') + '.' + extOf(p), p.blob); });
+        zip.file(slug(fields.title.value) + '.md', buildMd());
+        var blob = await zip.generateAsync({ type: 'blob' });
+        var name = slug(fields.title.value) + '-photos.zip';
+        var file = new File([blob], name, { type: 'application/zip' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: name }); setStatus($('send-status'), 'Shared ' + name + '.', 'ok'); return; }
+          catch (e) { if (e && e.name === 'AbortError') { setStatus($('send-status'), 'Sharing was cancelled.'); return; } }
+        }
+        downloadBlob(blob, name);
+        setStatus($('send-status'), 'Downloaded ' + name + ' (' + pages.length + ' photos plus the .md file).', 'ok');
+      } catch (e) { setStatus($('send-status'), 'Could not make the zip: ' + (e && e.message ? e.message : e), 'err'); }
+    });
+    $('btn-reset').addEventListener('click', function () {
+      if (!confirm('Clear the book details, text, and photos for this scan?')) return;
+      Object.keys(fields).forEach(function (k) { fields[k].value = k === 'rights' ? 'other' : ''; });
+      pages.forEach(function (p) { URL.revokeObjectURL(p.url); }); pages = [];
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      renderThumbs(); updateOutName(); setStatus($('save-status'), ''); setStatus($('status'), ''); setStatus($('send-status'), '');
+    });
+
+    restore();
+    updateOutName();
+    renderThumbs();
+    window.__scanDebug = { buildMd: buildMd, addFiles: addFiles, pages: function () { return pages; } };
+  })();
+  </script>
+</body>
+</html>

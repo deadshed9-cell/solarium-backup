@@ -76,7 +76,10 @@
     </div>
     <nav class="links" aria-label="Site links">
       <a href="./">Library</a>
+      <a href="scan.html">Scan</a>
       <a href="guide.html" aria-current="page">Guide</a>
+      <a href="scanning-booklet.pdf">Booklet (PDF)</a>
+      <a href="https://deadshed9-cell.github.io/archivist-guide/">Instructions site</a>
       <a href="../seven-cubed/" aria-label="Open the 7 cubed Protected by 8 cubed letters page">7³ Letters</a>
       <a href="../" aria-label="Back to the Solarium hub">Solarium hub</a>
     </nav>
@@ -112,6 +115,7 @@
           </ol>
         </li>
         <li><a href="#connect">How the library and the 7³ scene connect</a></li>
+        <li><a href="#camera">Scanning with your camera</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ol>
     </nav>
@@ -308,6 +312,36 @@ python3 add_book.py --edit my-book page1-new.png page2-new.png --note "Rescanned
         <p>The library holds the scanned books themselves. The 7³ scene is a place to write and reflect on letters and words, adding readings in many languages and seeing where those readings agree or conflict. At the moment the two are connected by links only; letters and readings in the scene are not stored in the library, and books in the library are not loaded into the scene.</p>
       </section>
 
+      <section id="camera" aria-labelledby="camera-h">
+        <h2 id="camera-h">Scanning with your camera</h2>
+        <p>You can scan a book with the camera on your Pixel phone or Chromebook using the <a href="scan.html">Scan page</a>. A printable version of these steps is in the <a href="scanning-booklet.pdf">scanning booklet (PDF)</a>. You can also open the separate <a href="https://deadshed9-cell.github.io/archivist-guide/">instructions site</a>, or use <a href="https://deadshed9-cell.github.io/archivist-guide/launch.html">Open both</a> to see the library and the instructions side by side.</p>
+        <div class="callout"><p><strong>Privacy:</strong> your photos and text stay on your device until you choose to share or download them. The Scan page does not upload anything. The site has no place to store uploads, so you send the result to <span data-curator>The Archivist</span> yourself.</p></div>
+        <h3 id="camera-open">Opening the Scan page</h3>
+        <p>Open <a href="scan.html">the Scan page</a>, or tap <strong>Scan</strong> in the library header. It has four steps.</p>
+        <h3 id="camera-perm">Camera permission</h3>
+        <p>The first time a page uses the camera, Chrome asks for permission. If you use <strong>Take photo</strong>, Android or Chrome may ask whether to open the camera. If you use <strong>Live camera view</strong>, Chrome shows a prompt asking to use your camera, with options such as <em>Allow while visiting the site</em>, <em>Allow this time</em>, and <em>Never allow</em>. Choose an allow option.</p>
+        <p>If the camera was denied: tap the icon just to the left of the web address (a lock or a tune/settings icon), open the site's permissions or settings, set <strong>Camera</strong> to allow, and reload the page.</p>
+        <h3 id="camera-steps">The four steps</h3>
+        <ol>
+          <li><strong>Book details:</strong> title, author, year, tags, and rights (public domain, own work, or other / not sure). The rights choice sets the default access level (section 3).</li>
+          <li><strong>Capture pages:</strong> <strong>Take photo</strong> opens the camera; <strong>Choose photos</strong> picks pictures already on the device. Where supported, <strong>Live camera view</strong> shows the camera inside the page with a <strong>Capture this page</strong> button. Each page appears as a thumbnail; use ◀ and ▶ to reorder and <strong>Delete</strong> to remove a page.</li>
+          <li><strong>Read text:</strong> <strong>Read text from pages</strong> reads the text on your device, with a progress bar for each page. The text appears in a large box with <code>--- Page N ---</code> between pages; fix any mistakes there. You can add an optional editor's note.</li>
+          <li><strong>Send to <span data-curator>The Archivist</span>:</strong> <strong>Send to <span data-curator>The Archivist</span></strong> makes one <code>.md</code> file with the book details at the top and opens the share sheet where available, so you can pick the Grok Bot app or another app. If sharing files isn't available, the file is downloaded instead; <strong>Download .md file</strong> always downloads it. <strong>Download photos (zip)</strong> saves the original photos (plus the <code>.md</code> file) in case the text came out poorly. Then attach the file in chat.</li>
+        </ol>
+        <h3 id="camera-photo-tips">Photo tips</h3>
+        <ul>
+          <li>Lay the page flat.</li>
+          <li>Use daylight or bright, even light, without shadows from your hand or phone.</li>
+          <li>Fill the frame with the page.</li>
+          <li>Take one page per photo.</li>
+          <li>Hold steady, and wait for the picture to be sharp.</li>
+        </ul>
+        <h3 id="camera-saved">Saved progress</h3>
+        <p>The book details, text, and editor's note are saved on your device as you type, so a refresh does not lose them. Photos are not saved; if you reload, add them again. <strong>Start a new scan</strong> clears everything.</p>
+        <h3 id="camera-next">What happens next</h3>
+        <p><span data-curator>The Archivist</span> adds the file to the library with <code>add_book.py --from-scan file.md</code>. The details at the top of the file become the book's catalog entry, the rights choice sets the access level, and the <code>--- Page N ---</code> markers become page headings. The Archivist checks and edits the text before or after publishing, and later corrections raise the version number and are listed in the change history (section 4).</p>
+      </section>
+
       <section id="faq" aria-labelledby="faq-h">
         <h2 id="faq-h">8. FAQ</h2>
         <dl class="faq">
@@ -328,6 +362,9 @@ python3 add_book.py --edit my-book page1-new.png page2-new.png --note "Rescanned
 
           <dt>The scanned text has typos. Why?</dt>
           <dd>OCR can misread letters. <span data-curator>The Archivist</span> corrects them, and each correction raises the book's version number and adds a changelog entry.</dd>
+
+          <dt>How do I scan a book with my camera?</dt>
+          <dd>Open the <a href="scan.html">Scan page</a>, fill in the book details, take photos of the pages, read the text, and send the file to <span data-curator>The Archivist</span>. See “Scanning with your camera” and the <a href="scanning-booklet.pdf">booklet</a>.</dd>
 
           <dt>How do I share one book?</dt>
           <dd>Open it and press <strong>Copy link</strong>, or copy the address ending in <code>#book=&lt;id&gt;</code>.</dd>
