@@ -1,0 +1,28 @@
+[
+  {
+    "id": "sample-declaration-of-independence",
+    "title": "Sample: Declaration of Independence (opening)",
+    "author": "Continental Congress (drafted by Thomas Jefferson and others)",
+    "year": 1776,
+    "tags": [
+      "sample",
+      "public domain",
+      "history",
+      "United States"
+    ],
+    "added": "2026-12-12",
+    "access": "full",
+    "source": "scan",
+    "file": "books/sample-declaration-of-independence.md",
+    "sample": true,
+    "editor_note": "Sample entry with a public-domain excerpt, included so the library is not empty. The Archivist will add their own scanned books.",
+    "version": 1,
+    "edited": "2026-12-12",
+    "changes": [
+      {
+        "date": "2026-12-12",
+        "note": "Sample entry created."
+      }
+    ]
+  }
+]

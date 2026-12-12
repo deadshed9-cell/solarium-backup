@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Guide to the public scanned-book library and the 7 cubed Protected by 8 cubed letters scene, maintained by The Archivist." />
+  <title>Library Guide · Scanned Books &amp; 7³ Letters</title>
+  <style>
+    :root {
+      --bg: #0c0c10; --panel: #16161c; --border: #2a2a35;
+      --text: #e8e8f0; --dim: #8a8a9a; --accent: #6c5ce7; --accent2: #00cec9;
+      --focus: #38bdf8; --paper: #f5f0e6;
+      --green: #2ecc71; --amber: #f1c40f; --red: #e74c3c; --gray: #8a8a9a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.6; min-height: 100vh; }
+    :is(a, button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--accent); color: #fff; padding: 8px 12px; z-index: 50; }
+    .skip:focus { left: 8px; top: 8px; }
+    header.top { border-bottom: 1px solid var(--border); background: #121218; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; }
+    .brand h1 span { color: var(--accent2); }
+    .brand p { font-size: 0.8rem; color: var(--dim); }
+    nav.links { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav.links a { display: inline-block; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; }
+    nav.links a:hover { border-color: var(--accent); }
+    nav.links a[aria-current="page"] { border-color: var(--accent2); color: var(--accent2); }
+    main { max-width: 1100px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+    nav.toc { position: sticky; top: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.86rem; max-height: calc(100vh - 28px); overflow-y: auto; }
+    nav.toc h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--dim); margin-bottom: 6px; }
+    nav.toc ol { list-style: none; counter-reset: sec; }
+    nav.toc > ol > li { counter-increment: sec; margin-top: 4px; }
+    nav.toc > ol > li > a::before { content: counter(sec) ". "; color: var(--accent2); }
+    nav.toc a { color: var(--text); text-decoration: none; display: block; padding: 2px 4px; border-radius: 4px; }
+    nav.toc a:hover { color: var(--accent2); }
+    nav.toc ol ol { margin-left: 16px; font-size: 0.8rem; }
+    nav.toc ol ol a { color: #c8c8d6; }
+    article.guide { min-width: 0; max-width: 78ch; }
+    article.guide section { margin-bottom: 30px; scroll-margin-top: 14px; }
+    article.guide h2 { font-size: 1.4rem; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); scroll-margin-top: 14px; }
+    article.guide h3 { font-size: 1.08rem; color: var(--accent2); margin: 16px 0 6px; scroll-margin-top: 14px; }
+    article.guide p, article.guide li, article.guide dd { color: #d4d4e0; margin-bottom: 8px; }
+    article.guide ul, article.guide ol { margin: 0 0 10px 22px; }
+    article.guide a { color: var(--accent2); }
+    code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.88em; background: #121218; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; color: #e8e8f0; }
+    pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; margin: 0 0 10px; }
+    pre code { background: none; border: none; padding: 0; font-size: 0.82rem; }
+    kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8em; background: var(--panel); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 0.9rem; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; color: #d4d4e0; }
+    th { background: var(--panel); color: var(--text); }
+    .callout { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+    .dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+    .g { background: var(--green); } .a { background: var(--amber); } .r { background: var(--red); } .y { background: var(--gray); }
+    dl.faq dt { font-weight: 600; color: var(--text); margin-top: 12px; }
+    dl.faq dd { margin-left: 0; padding-left: 12px; border-left: 2px solid var(--border); }
+    footer { text-align: center; color: var(--dim); font-size: 0.78rem; padding: 22px 12px 30px; }
+    footer a { color: var(--accent2); }
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; }
+      nav.toc { position: static; max-height: none; }
+      article.guide h2 { font-size: 1.25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <h1>📚 Library <span>· Guide</span></h1>
+      <p>How the scanned-book library and the 7³ letters scene work, maintained by <span data-curator>The Archivist</span></p>
+    </div>
+    <nav class="links" aria-label="Site links">
+      <a href="./">Library</a>
+      <a href="guide.html" aria-current="page">Guide</a>
+      <a href="../seven-cubed/" aria-label="Open the 7 cubed Protected by 8 cubed letters page">7³ Letters</a>
+      <a href="../" aria-label="Back to the Solarium hub">Solarium hub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <nav class="toc" aria-label="Guide contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#what">What the library is and who controls it</a></li>
+        <li><a href="#adding">How to add a book</a>
+          <ol>
+            <li><a href="#adding-send">Sending scans</a></li>
+            <li><a href="#adding-ocr">Reading the scans (OCR)</a></li>
+            <li><a href="#adding-meta">Metadata and access level</a></li>
+            <li><a href="#adding-publish">Publishing</a></li>
+          </ol>
+        </li>
+        <li><a href="#access">Access levels and the copyright default</a></li>
+        <li><a href="#editing">Editing: editor notes, versions, changelog</a></li>
+        <li><a href="#reading">Reading, search, and deep links</a></li>
+        <li><a href="#scene">The 7³ Protected by 8³ scene</a>
+          <ol>
+            <li><a href="#scene-layout">Screen layout</a></li>
+            <li><a href="#scene-write">Writing and Print</a></li>
+            <li><a href="#scene-build">Building nested letters</a></li>
+            <li><a href="#scene-select">Selecting a letter</a></li>
+            <li><a href="#scene-readings">Multilingual readings</a></li>
+            <li><a href="#scene-judgment">Judgment and its colors</a></li>
+            <li><a href="#scene-camera">Camera and clearing</a></li>
+            <li><a href="#scene-a11y">Keyboard and accessibility</a></li>
+            <li><a href="#scene-save">Saving</a></li>
+          </ol>
+        </li>
+        <li><a href="#connect">How the library and the 7³ scene connect</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ol>
+    </nav>
+
+    <article class="guide">
+      <section id="what" aria-labelledby="what-h">
+        <h2 id="what-h">1. What the library is and who controls it</h2>
+        <p>The Library is a public reading library of books that have been scanned and published on the web. Anyone with the link can open it, browse the catalog, search, and read. There is no sign-in and no paywall.</p>
+        <div class="callout">
+          <p><strong>Who controls it:</strong> the library is maintained by <span data-curator>The Archivist</span>. <span data-curator>The Archivist</span> scans each book, edits the text, and decides what each public version says. If a book is scanned, <span data-curator>The Archivist</span> (or the people in charge of the library) has control over what the published version contains.</p>
+        </div>
+        <p>Every book shows the line <em>“Scanned &amp; edited by <span data-curator>The Archivist</span>”</em> so readers know the published text is an edited version prepared by the curator, not necessarily a raw, unedited scan. Each book also shows its version number, the date it was last edited, an optional editor's note, and a change history.</p>
+        <p>The curator credit is a pseudonym stored in one place, the <code>curator</code> field of <code>library/config.json</code>. The library page and this guide read that value, so changing the pseudonym later only means editing that one field.</p>
+        <h3>Where things live</h3>
+        <table>
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>library/index.html</code></td><td>The library page: catalog, search, and reader.</td></tr>
+            <tr><td><code>library/guide.html</code></td><td>This guide.</td></tr>
+            <tr><td><code>library/books.json</code></td><td>The catalog: one entry per book with its metadata.</td></tr>
+            <tr><td><code>library/books/&lt;id&gt;.md</code></td><td>The published text of each book (Markdown, or plain <code>.txt</code>).</td></tr>
+            <tr><td><code>library/config.json</code></td><td>Library settings, including the <code>curator</code> pseudonym.</td></tr>
+            <tr><td><code>seven-cubed/index.html</code></td><td>The 7³ Protected by 8³ letters scene.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="adding" aria-labelledby="adding-h">
+        <h2 id="adding-h">2. How to add a book</h2>
+        <h3 id="adding-send">2.1 Sending scans</h3>
+        <ol>
+          <li>Scan or photograph the pages. Straight, well-lit pages with clear print give the best results. Save them as images (PNG or JPG) or as a single PDF, in page order.</li>
+          <li>Send the scans or the PDF in chat, together with what you know: title, author, year, a few tags, and whether the book is public domain, written by <span data-curator>The Archivist</span>, or still under copyright.</li>
+        </ol>
+        <h3 id="adding-ocr">2.2 Reading the scans (OCR)</h3>
+        <p>The scans are turned into text automatically. For a PDF that already contains text, the embedded text is used. For images and scanned PDFs, optical character recognition (OCR) reads the letters. The result is cleaned up (extra spaces and broken hyphenated words are fixed) and saved as a Markdown file in <code>library/books/</code>.</p>
+        <p>OCR is not perfect. Old type, handwriting, stains, or skewed pages can cause mistakes, so the text is proofread and corrected by <span data-curator>The Archivist</span> before or after publishing. Corrections become a new version (see section 4).</p>
+        <h3 id="adding-meta">2.3 Metadata and access level</h3>
+        <p><span data-curator>The Archivist</span> then sets the book's details:</p>
+        <ul>
+          <li><strong>Title, author, year, tags</strong> — shown on the catalog card and at the top of the reader.</li>
+          <li><strong>Access level</strong> — <em>Full text</em> or <em>Summary &amp; notes</em> (see section 3).</li>
+          <li><strong>Editor's note</strong> (optional) — a short note from <span data-curator>The Archivist</span> shown at the top of the reader.</li>
+        </ul>
+        <p>The helper that does this work is <code>add_book.py</code>. Examples:</p>
+        <pre><code># Add a public-domain book from page images (full text by default)
+python3 add_book.py page1.png page2.png --title "My Book" --author "A. Writer" \
+    --year 1911 --tags history,essays --rights public-domain
+
+# Add a book from a PDF with unknown rights (summary &amp; notes by default)
+python3 add_book.py book.pdf --title "Modern Book"</code></pre>
+        <h3 id="adding-publish">2.4 Publishing</h3>
+        <p>The new book is added to <code>books.json</code> and its text file is written. Once the library folder is published to the website, the book appears in the catalog for everyone. Until <span data-curator>The Archivist</span> adds their own scans, the catalog shows one clearly labeled <em>Sample</em> entry.</p>
+      </section>
+
+      <section id="access" aria-labelledby="access-h">
+        <h2 id="access-h">3. Access levels and the copyright default</h2>
+        <table>
+          <thead><tr><th>Access level</th><th>What readers see</th><th>When it is used</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Full text</strong></td><td>The complete scanned and edited text of the book.</td><td>Books in the public domain, or works written by <span data-curator>The Archivist</span>.</td></tr>
+            <tr><td><strong>Summary &amp; notes</strong></td><td>A summary, notes, and short excerpts, not the full text.</td><td>Books still under copyright, and any book whose rights are unknown.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout"><p><strong>Default rule:</strong> full text only for public-domain or own works; otherwise summary, notes, and short excerpts. If no access level is chosen, <code>add_book.py</code> follows this rule: <code>--rights public-domain</code> or <code>--rights own</code> gives full text, and anything else gives summary &amp; notes.</p></div>
+        <p>Each catalog card and reader page shows a badge with the book's access level, and the catalog can be filtered by it.</p>
+      </section>
+
+      <section id="editing" aria-labelledby="editing-h">
+        <h2 id="editing-h">4. Editing: editor notes, versions, and the changelog</h2>
+        <p><span data-curator>The Archivist</span> can change a published book at any time: fix OCR mistakes, correct metadata, change the access level, or replace the text with new scans. Each book keeps:</p>
+        <ul>
+          <li><strong>Editor's note</strong> (<code>editor_note</code>) — an optional note shown in the box at the top of the reader, for example why something was shortened or corrected.</li>
+          <li><strong>Version</strong> (<code>version</code>) — starts at 1 and goes up by one each time the book is edited.</li>
+          <li><strong>Edited date</strong> (<code>edited</code>) — the date of the latest edit.</li>
+          <li><strong>Changelog</strong> (<code>changes</code>) — a list of <code>{date, note}</code> entries, shown under “Change history” in the reader.</li>
+        </ul>
+        <p>Editing with the helper:</p>
+        <pre><code># Replace the text from a corrected file
+python3 add_book.py --edit my-book --text-file revised.md \
+    --note "Fixed OCR mistakes in chapter 2" --editor-note "Proofread and corrected."
+
+# Replace the text from new scans
+python3 add_book.py --edit my-book page1-new.png page2-new.png --note "Rescanned"</code></pre>
+        <p>An edit bumps the version, sets the edited date, and adds a changelog entry. Metadata such as title, author, year, tags, and access can be changed in the same command.</p>
+      </section>
+
+      <section id="reading" aria-labelledby="reading-h">
+        <h2 id="reading-h">5. Reading, search, and deep links</h2>
+        <h3>Catalog</h3>
+        <p>The <a href="./">Library</a> opens on a grid of books. Each card shows the title, author, year, tags, date added, version, access level badge, and the “Scanned &amp; edited by <span data-curator>The Archivist</span>” line. Tap a title to open it.</p>
+        <h3>Search</h3>
+        <p>Type in the search box to filter the catalog. Search looks at titles, authors, tags, years, and the full text of every book. All the words you type must match. Use the <strong>Access</strong> menu to show only full-text books or only summary &amp; notes books. The count next to the filters says how many books match.</p>
+        <h3>Reader</h3>
+        <p>The reader shows the book in large, readable type. Headings in the book become a <strong>Contents</strong> list beside the text (above it on phones); tap an entry to jump to that section. At the top you will find the access badge, the “Scanned &amp; edited by <span data-curator>The Archivist</span>” box, the version and last-edited date, the editor's note if there is one, and the change history.</p>
+        <h3>Deep links</h3>
+        <p>Each open book has its own address ending in <code>#book=&lt;id&gt;</code>, for example <a href="./#book=sample-declaration-of-independence"><code>library/#book=sample-declaration-of-independence</code></a>. Copy it with the <strong>Copy link</strong> button or from the address bar, and share it; opening it goes straight to that book. <strong>← Back to catalog</strong> returns to the grid.</p>
+      </section>
+
+      <section id="scene" aria-labelledby="scene-h">
+        <h2 id="scene-h">6. The 7³ Protected by 8³ scene</h2>
+        <p>The <a href="../seven-cubed/">7³ Protected by 8³</a> page is an interactive 3D scene. You write capital letters, print them onto a paper panel, and build each letter as a stack of small cubes in nested layers. You can then attach readings in many languages to each letter and see how those readings compare.</p>
+
+        <h3 id="scene-layout">6.1 Screen layout</h3>
+        <ul>
+          <li><strong>3D view</strong> — the large area where the built letters appear on a grid.</li>
+          <li><strong>HUD · Paper &amp; Letters</strong> (top right) — the paper where printed text appears, the list of built letters, and the <strong>Build Nested Letters</strong> and <strong>Clear Letters</strong> buttons. <strong>Hide</strong> / <strong>Show</strong> collapses or expands it.</li>
+          <li><strong>Side panel</strong> — the writing box, <strong>Print to paper</strong>, <strong>Build Letters</strong>, <strong>Base Y</strong>, the reading editor, the judgment panel, the readings grouped by continent, <strong>Reset Cam</strong>, <strong>Clear All</strong>, and a status line. On narrow screens the side panel moves below the 3D view.</li>
+          <li><strong>Hint box</strong> (bottom left, hidden on small screens) — a short reminder of the layers.</li>
+        </ul>
+
+        <h3 id="scene-write">6.2 Writing and Print</h3>
+        <ol>
+          <li>Type in the <strong>Writing</strong> box in the side panel. It starts with “HELLO”.</li>
+          <li>Press <strong>Print to paper</strong>. The text is turned to capitals and shown on the paper in the HUD, and the status says “Written to paper”.</li>
+        </ol>
+        <p>Only the letters A–Z are built. Spaces, numbers, and punctuation are ignored when building.</p>
+
+        <h3 id="scene-build">6.3 Building nested letters</h3>
+        <p>Press <strong>Build Nested Letters</strong> (in the HUD) or <strong>Build Letters</strong> (in the side panel). The letters on the paper are built; if the paper is empty, the writing box is used instead. <strong>Base Y</strong> sets how high above the grid the letters start (default 2).</p>
+        <p>Each letter is built from three nested layers, as the page's own notes describe:</p>
+        <ul>
+          <li><strong>7³ — inner core (protected):</strong> a brown lattice of cubes inside.</li>
+          <li><strong>The letter itself:</strong> cubes in that letter's color, shaped like the capital letter, gently twisted from bottom to top.</li>
+          <li><strong>8³ — protector shell:</strong> a black-and-white checkerboard cube around the letter, with white diagonal lines.</li>
+          <li><strong>9³ — outer enemy frame:</strong> dark red cubes marking the corners and edges outside the shell.</li>
+        </ul>
+        <p>Letters are placed in a row, and each gets its own color. The camera moves to fit all of them. Building clears any earlier readings.</p>
+
+        <h3 id="scene-select">6.4 Selecting a letter</h3>
+        <p>After building, each letter appears as a row in the HUD list, with a color swatch, the letter, the label “7³←8³←9³”, and small dots for its saved readings. <strong>Click a letter's row in that list</strong> to select it (letters in the 3D view itself are not clickable). From the keyboard, move to a row and press <kbd>Enter</kbd> or <kbd>Space</kbd>. The selected row is highlighted, and the reading editor shows which letter and position you are editing.</p>
+
+        <h3 id="scene-readings">6.5 Multilingual readings</h3>
+        <ol>
+          <li>Select a letter.</li>
+          <li>Choose a language from <strong>Emotional reading · write</strong>. Languages are grouped by continent or region: Europe, Africa, Asia, North America, South America, Oceania, and Antarctica / Global.</li>
+          <li>Use the reference box, which shows the language's script, text direction (LTR or RTL), alphabet, and numerals. Tap a numeral button to insert that native numeral into your reading.</li>
+          <li>Write what the letter means emotionally, in that language.</li>
+          <li>Pick a tone: neutral, warm, tender, hopeful, tense, sad, urgent, or cold.</li>
+          <li>Press <strong>Save &amp; judge</strong>. Saving an empty reading removes that language's reading for the letter.</li>
+        </ol>
+        <p><strong>Readings · by continent</strong> lists all saved readings for the selected letter, grouped by continent, each with its tone color.</p>
+
+        <h3 id="scene-judgment">6.6 Judgment and its colors</h3>
+        <p><strong>Judgment · live comparison</strong> compares the saved readings for the selected letter. The verdict badge uses four colors:</p>
+        <table>
+          <thead><tr><th>Color</th><th>Verdict</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot y" aria-hidden="true"></span>Gray</td><td>UNREAD</td><td>The letter has no readings yet.</td></tr>
+            <tr><td><span class="dot g" aria-hidden="true"></span>Green</td><td>CONVERGENT</td><td>All readings use the same tone.</td></tr>
+            <tr><td><span class="dot a" aria-hidden="true"></span>Amber</td><td>DIVERGENT</td><td>The readings use different tones, but none that oppose each other.</td></tr>
+            <tr><td><span class="dot r" aria-hidden="true"></span>Red</td><td>CONFLICTED</td><td>At least two readings use opposing tones (for example warm and cold, or hopeful and sad).</td></tr>
+          </tbody>
+        </table>
+        <p>The panel also shows:</p>
+        <ul>
+          <li><strong>Understanding score</strong> (out of 100) and a bar. It combines how many continents are covered, how much the tones agree, and how many readings there are.</li>
+          <li><strong>Tones</strong> used, and the <strong>Continents</strong> the readings come from.</li>
+          <li><strong>Cross-continent:</strong> whether continents agree or diverge (needs at least two continents).</li>
+          <li><strong>Word alignment:</strong> whether this letter's main tone matches the main tone across the whole word, or is an outlier.</li>
+          <li><strong>Script:</strong> whether the reading in the selected language is written in the script that language expects. It is shown in <span class="dot g" aria-hidden="true"></span>green when it matches, <span class="dot a" aria-hidden="true"></span>amber when scripts are mixed, and <span class="dot r" aria-hidden="true"></span>red when it is written in the wrong script.</li>
+          <li>One line per continent with its number of readings, main tone, and verdict.</li>
+          <li>A live draft line that judges what you are typing before you save it.</li>
+        </ul>
+
+        <h3 id="scene-camera">6.7 Camera and clearing</h3>
+        <ul>
+          <li>Drag in the 3D view to rotate, and scroll or pinch to zoom.</li>
+          <li><strong>Reset Cam</strong> returns the camera to fit the current letters.</li>
+          <li><strong>Clear Letters</strong> (HUD) removes the 3D letters and their readings but keeps the paper and writing box.</li>
+          <li><strong>Clear All</strong> (side panel) removes the letters, readings, paper, and writing text.</li>
+        </ul>
+
+        <h3 id="scene-a11y">6.8 Keyboard and accessibility</h3>
+        <ul>
+          <li>Buttons, text boxes, menus, and letter rows show a blue focus ring when reached with the keyboard (<kbd>Tab</kbd>).</li>
+          <li>Letter rows can be selected with <kbd>Enter</kbd> or <kbd>Space</kbd>, and announce whether they are selected.</li>
+          <li>Controls and regions have labels for screen readers, and the status line and judgment panel announce changes.</li>
+          <li>The HUD collapse button reports whether the HUD is expanded.</li>
+          <li>If your device is set to reduce motion, animations and transitions are minimized and camera damping is turned off.</li>
+        </ul>
+
+        <h3 id="scene-save">6.9 Saving</h3>
+        <p>Built letters and readings are saved in your browser on your device, and restored when you reopen the page. They are not published to the website and are not shared with other visitors.</p>
+      </section>
+
+      <section id="connect" aria-labelledby="connect-h">
+        <h2 id="connect-h">7. How the library and the 7³ scene connect</h2>
+        <p><span data-curator>The Archivist</span> describes the 7³ project as a library: scanned books made public so there is informational knowledge about what is going on. The two pages sit side by side on the site and link to each other:</p>
+        <ul>
+          <li>The 7³ page has <strong>Library</strong> and <strong>Guide</strong> links that open the library and this guide.</li>
+          <li>The library and this guide link back to <strong>7³ Letters</strong> and to the <strong>Solarium hub</strong>.</li>
+        </ul>
+        <p>The library holds the scanned books themselves. The 7³ scene is a place to write and reflect on letters and words, adding readings in many languages and seeing where those readings agree or conflict. At the moment the two are connected by links only; letters and readings in the scene are not stored in the library, and books in the library are not loaded into the scene.</p>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">8. FAQ</h2>
+        <dl class="faq">
+          <dt>Who decides what a published book says?</dt>
+          <dd><span data-curator>The Archivist</span>, who scans and edits each book, decides what each public version says.</dd>
+
+          <dt>Who is “<span data-curator>The Archivist</span>”?</dt>
+          <dd>It is the pseudonym of the person who maintains the library. It is set in <code>library/config.json</code>.</dd>
+
+          <dt>Is everything here free to read?</dt>
+          <dd>Yes. Everything published in the library is publicly readable.</dd>
+
+          <dt>Why does one book show the full text and another only a summary?</dt>
+          <dd>Full text is used for public-domain books and works written by <span data-curator>The Archivist</span>. Other books show a summary, notes, and short excerpts.</dd>
+
+          <dt>Can I add a book myself?</dt>
+          <dd>Not from the web page. Send the scans or PDF in chat; they are processed, and <span data-curator>The Archivist</span> sets the details and decides what is published.</dd>
+
+          <dt>The scanned text has typos. Why?</dt>
+          <dd>OCR can misread letters. <span data-curator>The Archivist</span> corrects them, and each correction raises the book's version number and adds a changelog entry.</dd>
+
+          <dt>How do I share one book?</dt>
+          <dd>Open it and press <strong>Copy link</strong>, or copy the address ending in <code>#book=&lt;id&gt;</code>.</dd>
+
+          <dt>Does the library work on a phone?</dt>
+          <dd>Yes. The layout adjusts for small screens, and the contents list moves above the text.</dd>
+
+          <dt>Why doesn't clicking a 3D letter in the scene select it?</dt>
+          <dd>Letters are selected from the list in the HUD, not by clicking the 3D cubes.</dd>
+
+          <dt>Where do my 7³ readings go?</dt>
+          <dd>They stay in your own browser on your device. They are not published.</dd>
+
+          <dt>Does the 7³ page need internet?</dt>
+          <dd>Yes. It loads its 3D engine from the web each time it opens.</dd>
+        </dl>
+      </section>
+    </article>
+  </main>
+  <footer>Library guide · <a href="./">Library</a> · <a href="../seven-cubed/">7³ Protected by 8³</a> · <a href="../">Solarium</a></footer>
+  <script>
+    fetch('config.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || typeof cfg.curator !== 'string' || !cfg.curator.trim()) return;
+        var c = cfg.curator.trim();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-curator]'), function (el) { el.textContent = c; });
+        var md = document.querySelector('meta[name="description"]');
+        if (md) md.setAttribute('content', md.getAttribute('content').replace(/The Archivist/g, c));
+      })
+      .catch(function () {});
+  </script>
+</body>
+</html>

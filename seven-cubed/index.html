@@ -82,6 +82,16 @@
     }
     #hint strong { color: var(--text); }
 
+    #lib-links {
+      position: absolute; top: 10px; left: 10px; z-index: 21; display: flex; gap: 6px;
+    }
+    #lib-links a {
+      font-size: 0.7rem; color: var(--dim); text-decoration: none; padding: 4px 9px;
+      background: rgba(12,12,16,0.9); border: 1px solid var(--border); border-radius: 8px;
+    }
+    #lib-links a:hover { color: var(--text); border-color: var(--accent); }
+    #lib-links a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
     #side {
       width: 380px; background: var(--panel); border-left: 1px solid var(--border);
       display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
@@ -224,6 +234,10 @@
 <body>
   <div id="main">
     <div id="canvas-side">
+      <nav id="lib-links" aria-label="Library links">
+        <a href="../library/" aria-label="Open the public library of scanned books">📚 Library</a>
+        <a href="../library/guide.html" aria-label="Open the library guide">Guide</a>
+      </nav>
       <div id="hud" role="region" aria-label="Writing paper and built letters HUD">
         <div id="hud-top">
           <span>HUD · Paper & Letters</span>

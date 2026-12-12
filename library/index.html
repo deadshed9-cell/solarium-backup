@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Public reading library of books scanned, edited, and published by The Archivist." />
+  <title>Library · Scanned Books</title>
+  <style>
+    :root {
+      --bg: #0c0c10; --panel: #16161c; --border: #2a2a35;
+      --text: #e8e8f0; --dim: #8a8a9a; --accent: #6c5ce7; --accent2: #00cec9;
+      --focus: #38bdf8; --paper: #f5f0e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; min-height: 100vh; }
+    :is(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--accent); color: #fff; padding: 8px 12px; z-index: 50; }
+    .skip:focus { left: 8px; top: 8px; }
+    header.top { border-bottom: 1px solid var(--border); background: #121218; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; }
+    .brand h1 span { color: var(--accent2); }
+    .brand p { font-size: 0.8rem; color: var(--dim); }
+    nav.links { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav.links a, .btn { display: inline-block; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer; }
+    nav.links a:hover, .btn:hover { border-color: var(--accent); }
+    main { max-width: 1100px; margin: 0 auto; padding: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .toolbar label { font-size: 0.8rem; color: var(--dim); }
+    #search { flex: 1 1 260px; min-width: 0; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 1rem; }
+    #access-filter { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.9rem; }
+    #count { font-size: 0.8rem; color: var(--dim); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; list-style: none; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.15s, transform 0.15s; }
+    .card:hover { border-color: var(--accent); }
+    .card h3 { font-size: 1.02rem; line-height: 1.3; }
+    .card h3 a { color: var(--text); text-decoration: none; }
+    .card h3 a:hover { color: var(--accent2); text-decoration: underline; }
+    .meta { font-size: 0.8rem; color: var(--dim); }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; list-style: none; }
+    .tag { font-size: 0.68rem; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; color: var(--dim); background: #121218; }
+    .badge { align-self: flex-start; font-size: 0.68rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; margin-top: 4px; }
+    .badge.full { background: rgba(0,206,201,0.15); color: var(--accent2); border: 1px solid rgba(0,206,201,0.45); }
+    .badge.summary { background: rgba(108,92,231,0.18); color: #b3a8ff; border: 1px solid rgba(108,92,231,0.5); }
+    .badge.sample { background: rgba(241,196,15,0.12); color: #f1c40f; border: 1px solid rgba(241,196,15,0.45); margin-left: 4px; }
+    .owner-line { font-size: 0.72rem; color: var(--dim); font-style: italic; }
+    .empty { color: var(--dim); padding: 20px 0; }
+    .reader { display: grid; grid-template-columns: 240px 1fr; gap: 22px; align-items: start; }
+    .reader[hidden], #catalog-view[hidden] { display: none; }
+    .toc { position: sticky; top: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.85rem; max-height: calc(100vh - 28px); overflow-y: auto; }
+    .toc h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--dim); margin-bottom: 6px; }
+    .toc ol { list-style: none; }
+    .toc li a { color: var(--text); text-decoration: none; display: block; padding: 3px 4px; border-radius: 4px; }
+    .toc li a:hover { color: var(--accent2); }
+    .toc li.lvl3 { padding-left: 12px; font-size: 0.8rem; }
+    .toc li.lvl4, .toc li.lvl5, .toc li.lvl6 { padding-left: 24px; font-size: 0.78rem; }
+    article.book { min-width: 0; }
+    .book-head { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .book-head h2 { font-size: 1.6rem; line-height: 1.25; }
+    .book-head .byline { color: var(--dim); margin-top: 4px; }
+    .owner-box { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 0.85rem; }
+    .owner-box .scanned { font-weight: 600; color: var(--accent2); }
+    .owner-box .editor-note { margin-top: 6px; }
+    .owner-box details { margin-top: 6px; }
+    .owner-box summary { cursor: pointer; color: var(--dim); }
+    .owner-box ul { margin: 6px 0 0 18px; color: var(--dim); }
+    .reader-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+    .text { font-family: Georgia, "Noto Serif", "Times New Roman", serif; font-size: 1.08rem; line-height: 1.75; max-width: 70ch; }
+    .text h1, .text h2, .text h3, .text h4, .text h5, .text h6 { font-family: "Segoe UI", system-ui, sans-serif; margin: 1.4em 0 0.5em; line-height: 1.3; scroll-margin-top: 14px; }
+    .text h1 { font-size: 1.5rem; } .text h2 { font-size: 1.3rem; color: var(--accent2); } .text h3 { font-size: 1.12rem; }
+    .text p { margin: 0 0 1em; }
+    .text ul, .text ol { margin: 0 0 1em 1.4em; }
+    .text blockquote { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; color: #c8c8d6; margin: 0 0 1em; font-style: italic; }
+    .text pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 0.9rem; margin: 0 0 1em; white-space: pre-wrap; }
+    .text code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+    .text hr { border: none; border-top: 1px solid var(--border); margin: 1.6em 0; }
+    .text a { color: var(--accent2); }
+    .text .plain { white-space: pre-wrap; font-family: inherit; }
+    section.about { margin-top: 34px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; font-size: 0.92rem; }
+    section.about h2 { font-size: 1.05rem; margin-bottom: 8px; }
+    section.about p, section.about li { color: #c8c8d6; margin-bottom: 6px; }
+    section.about ul { margin-left: 20px; }
+    footer { text-align: center; color: var(--dim); font-size: 0.78rem; padding: 22px 12px 30px; }
+    @media (max-width: 760px) {
+      .reader { grid-template-columns: 1fr; }
+      .toc { position: static; max-height: none; }
+      .book-head h2 { font-size: 1.35rem; }
+      .text { font-size: 1.02rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <h1>📚 Library <span>· Scanned Books</span></h1>
+      <p>A public reading library of books scanned and edited by <span data-curator>The Archivist</span></p>
+    </div>
+    <nav class="links" aria-label="Site links">
+      <a href="#catalog" id="nav-catalog">Catalog</a>
+      <a href="#about">About</a>
+      <a href="guide.html">Guide</a>
+      <a href="../seven-cubed/" aria-label="Open the 7 cubed Protected by 8 cubed letters page">7³ Letters</a>
+      <a href="../" aria-label="Back to the Solarium hub">Solarium hub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="catalog-view" aria-labelledby="catalog-h">
+      <h2 id="catalog-h" class="sr" style="position:absolute;left:-9999px">Catalog</h2>
+      <div class="toolbar" role="search">
+        <label for="search">Search</label>
+        <input type="search" id="search" placeholder="Search titles, authors, tags, and text…" aria-label="Search books by title, author, tag, or text" autocomplete="off" />
+        <label for="access-filter">Access</label>
+        <select id="access-filter" aria-label="Filter by access level">
+          <option value="">All</option>
+          <option value="full">Full text</option>
+          <option value="summary">Summary &amp; notes</option>
+        </select>
+        <span id="count" role="status" aria-live="polite"></span>
+      </div>
+      <ul class="grid" id="grid" aria-label="Books"></ul>
+      <p class="empty" id="empty" hidden>No books match your search.</p>
+    </section>
+
+    <section id="reader" class="reader" aria-labelledby="book-title" hidden>
+      <nav class="toc" aria-label="Table of contents">
+        <h2>Contents</h2>
+        <ol id="toc-list"></ol>
+      </nav>
+      <article class="book">
+        <div class="book-head">
+          <h2 id="book-title" tabindex="-1"></h2>
+          <p class="byline" id="book-byline"></p>
+          <div id="book-badges"></div>
+          <div class="owner-box" id="owner-box" aria-label="Scanning and editing information"></div>
+          <div class="reader-actions">
+            <button type="button" class="btn" id="btn-back" aria-label="Back to catalog">← Back to catalog</button>
+            <button type="button" class="btn" id="btn-copy" aria-label="Copy link to this book">Copy link</button>
+            <span id="copy-status" class="meta" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="text" id="book-text"></div>
+      </article>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-h">
+      <h2 id="about-h">About this library</h2>
+      <p>This is a public reading library of books scanned by <span data-curator>The Archivist</span>, who maintains it. <span data-curator>The Archivist</span> scans each book, edits it, and decides what each public version says. Everything published here is publicly readable, and every published version is marked “Scanned &amp; edited by <span data-curator>The Archivist</span>,” with its version number, last edited date, and change history.</p>
+      <p><strong>Access levels:</strong></p>
+      <ul>
+        <li><strong>Full text</strong> — the complete scanned text. Used for public-domain books or works written by <span data-curator>The Archivist</span>.</li>
+        <li><strong>Summary &amp; notes</strong> — a summary, notes, and short excerpts instead of the full text. Used for books still under copyright.</li>
+      </ul>
+      <p>Entries marked <em>Sample</em> are placeholders that show how the library works until <span data-curator>The Archivist</span>'s own scans are added.</p>
+    </section>
+  </main>
+  <footer>Public library · <a href="../seven-cubed/" style="color:var(--accent2)">7³ Protected by 8³</a> · <a href="../" style="color:var(--accent2)">Solarium</a></footer>
+
+  <script>
+  (function () {
+    'use strict';
+    var books = [], texts = {}, curator = 'The Archivist';
+    var grid = document.getElementById('grid');
+    var emptyEl = document.getElementById('empty');
+    var countEl = document.getElementById('count');
+    var searchEl = document.getElementById('search');
+    var accessEl = document.getElementById('access-filter');
+    var catalogView = document.getElementById('catalog-view');
+    var reader = document.getElementById('reader');
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function accessLabel(a) { return a === 'full' ? 'Full text' : 'Summary & notes'; }
+    function slug(s) {
+      return String(s).toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'section';
+    }
+    function inline(s) {
+      s = esc(s);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener noreferrer" target="_blank">$1</a>');
+      return s;
+    }
+    // Minimal, safe Markdown renderer. Returns {html, headings}.
+    function renderMd(md) {
+      var lines = md.replace(/\r\n?/g, '\n').split('\n');
+      var out = [], headings = [], used = {}, para = [], list = null, quote = [], inCode = false, code = [];
+      function uid(base) { var id = base, n = 2; while (used[id]) id = base + '-' + (n++); used[id] = 1; return id; }
+      function flushPara() { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } }
+      function flushList() { if (list) { out.push('<' + list.type + '>' + list.items.map(function (i) { return '<li>' + inline(i) + '</li>'; }).join('') + '</' + list.type + '>'); list = null; } }
+      function flushQuote() { if (quote.length) { out.push('<blockquote><p>' + inline(quote.join(' ')) + '</p></blockquote>'); quote = []; } }
+      function flushAll() { flushPara(); flushList(); flushQuote(); }
+      lines.forEach(function (line) {
+        if (/^\s*```/.test(line)) {
+          if (inCode) { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = []; inCode = false; }
+          else { flushAll(); inCode = true; }
+          return;
+        }
+        if (inCode) { code.push(line); return; }
+        var m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+        if (m) {
+          flushAll();
+          var lvl = m[1].length, id = uid(slug(m[2]));
+          headings.push({ level: lvl, text: m[2], id: id });
+          out.push('<h' + lvl + ' id="' + id + '">' + inline(m[2]) + '</h' + lvl + '>');
+          return;
+        }
+        if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flushAll(); out.push('<hr>'); return; }
+        var li = /^\s*[-*+]\s+(.*)$/.exec(line), oli = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+        if (li || oli) {
+          flushPara(); flushQuote();
+          var type = li ? 'ul' : 'ol';
+          if (!list || list.type !== type) { flushList(); list = { type: type, items: [] }; }
+          list.items.push((li || oli)[1]);
+          return;
+        }
+        var q = /^\s*>\s?(.*)$/.exec(line);
+        if (q) { flushPara(); flushList(); quote.push(q[1]); return; }
+        if (!line.trim()) { flushAll(); return; }
+        flushList(); flushQuote();
+        para.push(line.trim());
+      });
+      if (inCode && code.length) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+      flushAll();
+      return { html: out.join('\n'), headings: headings };
+    }
+    function stripMd(md) { return md.replace(/[#>*_`]/g, ' '); }
+
+    function loadText(book) {
+      if (texts[book.id]) return texts[book.id];
+      texts[book.id] = fetch(book.file || ('books/' + book.id + '.md'))
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .catch(function (e) { return null; });
+      return texts[book.id];
+    }
+
+    function cardHtml(b) {
+      var meta = [b.author, b.year].filter(function (x) { return x !== '' && x != null; }).map(esc).join(' · ');
+      var tags = (b.tags || []).map(function (t) { return '<li class="tag">' + esc(t) + '</li>'; }).join('');
+      var sample = (b.tags || []).some(function (t) { return /sample/i.test(t); }) || b.sample;
+      return '<li class="card" data-id="' + esc(b.id) + '">' +
+        '<h3><a href="#book=' + encodeURIComponent(b.id) + '">' + esc(b.title) + '</a></h3>' +
+        (meta ? '<div class="meta">' + meta + '</div>' : '') +
+        '<div class="meta">Added ' + esc(b.added || '—') + (b.version ? ' · v' + esc(b.version) : '') + '</div>' +
+        (tags ? '<ul class="tags" aria-label="Tags">' + tags + '</ul>' : '') +
+        '<span class="badge ' + (b.access === 'full' ? 'full' : 'summary') + '">' + accessLabel(b.access) + '</span>' +
+        (sample ? '<span class="badge sample">Sample</span>' : '') +
+        '<div class="owner-line">Scanned &amp; edited by ' + esc(curator) + '</div>' +
+        '</li>';
+    }
+
+    function renderCatalog() {
+      var q = searchEl.value.trim().toLowerCase();
+      var acc = accessEl.value;
+      var terms = q ? q.split(/\s+/) : [];
+      Promise.all(books.map(function (b) { return terms.length ? loadText(b) : Promise.resolve(''); })).then(function (txts) {
+        var shown = books.filter(function (b, i) {
+          if (acc && b.access !== acc) return false;
+          if (!terms.length) return true;
+          var hay = [b.title, b.author, (b.tags || []).join(' '), b.year, stripMd(txts[i] || '')].join(' ').toLowerCase();
+          return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+        });
+        grid.innerHTML = shown.map(cardHtml).join('');
+        emptyEl.hidden = shown.length !== 0;
+        countEl.textContent = shown.length + ' of ' + books.length + ' book' + (books.length === 1 ? '' : 's');
+      });
+    }
+
+    function showReader(id) {
+      var b = books.filter(function (x) { return x.id === id; })[0];
+      if (!b) { showCatalog(); return; }
+      catalogView.hidden = true;
+      reader.hidden = false;
+      document.getElementById('book-title').textContent = b.title;
+      document.title = b.title + ' · Library';
+      var by = [b.author, b.year].filter(function (x) { return x !== '' && x != null; }).map(esc).join(' · ');
+      document.getElementById('book-byline').innerHTML = by + (by ? ' · ' : '') + 'Added ' + esc(b.added || '—');
+      var sample = (b.tags || []).some(function (t) { return /sample/i.test(t); }) || b.sample;
+      document.getElementById('book-badges').innerHTML =
+        '<span class="badge ' + (b.access === 'full' ? 'full' : 'summary') + '">' + accessLabel(b.access) + '</span>' +
+        (sample ? '<span class="badge sample">Sample</span>' : '');
+      var changes = Array.isArray(b.changes) ? b.changes : [];
+      document.getElementById('owner-box').innerHTML =
+        '<div class="scanned">Scanned &amp; edited by ' + esc(curator) + '</div>' +
+        '<div class="meta">Version ' + esc(b.version || 1) + ' · Last edited ' + esc(b.edited || b.added || '—') + '</div>' +
+        (b.editor_note ? '<p class="editor-note"><strong>Editor\'s note:</strong> ' + esc(b.editor_note) + '</p>' : '') +
+        (changes.length ? '<details><summary>Change history (' + changes.length + ')</summary><ul>' +
+          changes.map(function (c) { return '<li>' + esc(c.date) + ' — ' + esc(c.note) + '</li>'; }).join('') + '</ul></details>' : '');
+      document.getElementById('copy-status').textContent = '';
+      var textEl = document.getElementById('book-text');
+      textEl.innerHTML = '<p class="meta">Loading…</p>';
+      loadText(b).then(function (t) {
+        if (t == null) { textEl.innerHTML = '<p>Sorry, this book\'s text could not be loaded.</p>'; return; }
+        var toc = document.getElementById('toc-list');
+        var isMd = !/\.txt$/i.test(b.file || '');
+        if (isMd) {
+          var r = renderMd(t);
+          textEl.innerHTML = r.html;
+          toc.innerHTML = r.headings.length
+            ? r.headings.map(function (h) { return '<li class="lvl' + h.level + '"><a href="#' + h.id + '" data-target="' + h.id + '">' + esc(h.text) + '</a></li>'; }).join('')
+            : '<li class="meta">No headings in this book.</li>';
+        } else {
+          var hs = [], html = t.replace(/\r\n?/g, '\n').split(/\n{2,}/).map(function (p, i) {
+            var tr = p.trim();
+            if (!tr) return '';
+            if (tr.length < 80 && tr === tr.toUpperCase() && /[A-Z]/.test(tr) && tr.indexOf('\n') === -1) {
+              var hid = 'sec-' + i; hs.push({ id: hid, text: tr });
+              return '<h2 id="' + hid + '">' + esc(tr) + '</h2>';
+            }
+            return '<p class="plain">' + esc(tr) + '</p>';
+          }).join('');
+          textEl.innerHTML = html;
+          toc.innerHTML = hs.length ? hs.map(function (h) { return '<li class="lvl2"><a href="#' + h.id + '" data-target="' + h.id + '">' + esc(h.text) + '</a></li>'; }).join('') : '<li class="meta">No headings in this book.</li>';
+        }
+        document.getElementById('book-title').focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      });
+    }
+
+    function showCatalog() {
+      reader.hidden = true;
+      catalogView.hidden = false;
+      document.title = 'Library · Scanned Books';
+      renderCatalog();
+    }
+
+    function route() {
+      var h = location.hash || '';
+      var m = /^#book=([^&]+)/.exec(h);
+      if (m && books.length) showReader(decodeURIComponent(m[1]));
+      else if (books.length) { showCatalog(); if (h === '#about') { var a = document.getElementById('about'); if (a) a.scrollIntoView(); } }
+    }
+
+    document.getElementById('toc-list').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-target]');
+      if (!a) return;
+      e.preventDefault();
+      var el = document.getElementById(a.getAttribute('data-target'));
+      if (el) { el.scrollIntoView(); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
+    });
+    document.getElementById('btn-back').addEventListener('click', function () {
+      if (history.pushState) history.pushState('', document.title, location.pathname + location.search);
+      else location.hash = '';
+      showCatalog();
+      var first = grid.querySelector('a'); if (first) first.focus();
+    });
+    document.getElementById('nav-catalog').addEventListener('click', function (e) {
+      if (!reader.hidden) { e.preventDefault(); document.getElementById('btn-back').click(); }
+    });
+    document.getElementById('btn-copy').addEventListener('click', function () {
+      var st = document.getElementById('copy-status');
+      var url = location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { st.textContent = 'Link copied.'; }, function () { st.textContent = url; });
+      } else { st.textContent = url; }
+    });
+    searchEl.addEventListener('input', renderCatalog);
+    accessEl.addEventListener('change', renderCatalog);
+    window.addEventListener('hashchange', route);
+
+    fetch('config.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (cfg) {
+        if (cfg && typeof cfg.curator === 'string' && cfg.curator.trim()) curator = cfg.curator.trim();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-curator]'), function (el) { el.textContent = curator; });
+        var md = document.querySelector('meta[name="description"]');
+        if (md) md.setAttribute('content', 'Public reading library of books scanned, edited, and published by ' + curator + '.');
+        return fetch('books.json', { cache: 'no-cache' });
+      })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        books = Array.isArray(data) ? data : (data.books || []);
+        books.forEach(function (b) { loadText(b); });
+        route();
+      })
+      .catch(function () {
+        countEl.textContent = 'Could not load the catalog (books.json).';
+      });
+  })();
+  </script>
+</body>
+</html>
