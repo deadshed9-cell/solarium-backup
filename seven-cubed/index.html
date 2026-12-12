@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>7³ Protected by 8³ · Letters + Multilingual Readings + Judgment</title>
+  <style>
+    :root {
+      --bg: #0c0c10; --panel: #16161c; --border: #2a2a35;
+      --text: #e8e8f0; --dim: #8a8a9a; --accent: #6c5ce7; --accent2: #00cec9;
+      --paper: #f5f0e6; --focus: #38bdf8;
+      --green: #2ecc71; --amber: #f1c40f; --red: #e74c3c; --gray: #8a8a9a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    #main { flex: 1; display: flex; min-height: 0; }
+    #canvas-side { flex: 1; position: relative; min-width: 0; }
+    #canvas-side canvas { display: block; width: 100%; height: 100%; }
+
+    :is(button, textarea, input, select, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    #hud {
+      position: absolute; top: 10px; right: 10px; width: 300px;
+      background: rgba(12,12,16,0.96); border: 1px solid var(--border);
+      border-radius: 12px; z-index: 20; max-height: calc(100% - 20px); overflow-y: auto;
+      display: flex; flex-direction: column;
+    }
+    #hud-top {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-bottom: 1px solid var(--border); background: #14141b;
+      font-size: 0.72rem; font-weight: 600;
+    }
+    #btn-hud-toggle {
+      border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px;
+      font-size: 0.68rem; font-weight: 600; cursor: pointer;
+      background: #22222d; color: var(--text);
+    }
+    #hud-body { display: flex; flex-direction: column; }
+    #hud.collapsed #hud-body { display: none; }
+
+    #paper {
+      background: var(--paper); color: #111; min-height: 70px; max-height: 110px;
+      padding: 10px 12px; font-family: Georgia, serif; font-size: 0.85rem;
+      line-height: 1.45; overflow-y: auto; white-space: pre-wrap;
+      border-bottom: 1px solid #ccc;
+    }
+    #paper:empty::before { content: "Writing surface — type then Print"; color: #888; font-style: italic; }
+
+    #labels {
+      padding: 8px 10px; font-size: 0.7rem; max-height: 150px; overflow-y: auto;
+      border-bottom: 1px solid var(--border); background: #121218;
+    }
+    #labels .row {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 3px;
+      padding: 3px 4px; border-radius: 6px; cursor: pointer;
+    }
+    #labels .row:hover { background: #1c1c26; }
+    #labels .row.selected { outline: 2px solid var(--accent); background: #1b1929; }
+    #labels .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    #labels .dots { margin-left: auto; display: flex; gap: 3px; }
+
+    .tone { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    #controls { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .btn {
+      width: 100%; border: none; border-radius: 8px; padding: 10px; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer; color: white; background: var(--accent);
+      transition: transform 0.08s ease;
+    }
+    .btn.sec { background: #2a2a35; color: var(--text); }
+    .btn:active { transform: scale(0.97); }
+
+    #hint {
+      position: absolute; bottom: 12px; left: 12px; background: rgba(12,12,16,0.9);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+      font-size: 0.68rem; color: var(--dim); max-width: 240px; line-height: 1.45;
+    }
+    #hint strong { color: var(--text); }
+
+    #side {
+      width: 380px; background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+    }
+    #side-h { padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.95rem; }
+    #side-b { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 13px; }
+
+    label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--dim); display: block; margin-bottom: 4px; }
+    textarea, input[type=number], select {
+      width: 100%; background: #0f0f14; border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px; color: var(--text); font-size: 0.85rem; outline: none; font-family: inherit;
+    }
+    textarea { min-height: 75px; resize: vertical; }
+    textarea#note-text { min-height: 70px; }
+
+    .btns { display: flex; gap: 7px; align-items: stretch; }
+    .btns button {
+      flex: 1; border: none; border-radius: 8px; padding: 10px; font-size: 0.8rem;
+      font-weight: 500; cursor: pointer; color: white; min-height: 40px;
+      transition: transform 0.08s ease;
+    }
+    .btns button:active { transform: scale(0.97); }
+    .pri { background: var(--accent); }
+    .sec { background: #2a2a35; color: var(--text); }
+    .dan { background: #3a2020; color: #ff6b6b; }
+
+    .info {
+      font-size: 0.72rem; color: var(--dim); line-height: 1.45;
+      background: #0f0f14; border-radius: 9px; padding: 10px; border: 1px solid var(--border);
+    }
+    .info strong { color: var(--text); }
+    #status { font-size: 0.75rem; color: var(--dim); min-height: 1.2em; }
+
+    .note-block {
+      display: flex; flex-direction: column; gap: 8px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      background: #101016;
+    }
+    .note-target {
+      font-size: 0.78rem; color: var(--text); font-weight: 600;
+      background: #0f0f14; border-radius: 7px; padding: 8px 10px;
+      border: 1px solid var(--border);
+    }
+    .note-target.empty { color: var(--dim); font-weight: 400; font-style: italic; }
+
+    .lang-ref {
+      border: 1px solid #262636; border-radius: 9px; padding: 8px 10px;
+      background: #0b0b12; display: flex; flex-direction: column; gap: 6px;
+    }
+    .lang-ref-h {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .lang-ref-h .script-name { color: var(--accent2); font-weight: 700; }
+    .dir-badge {
+      font-size: 0.6rem; padding: 1px 6px; border-radius: 4px;
+      background: #1a1a24; color: var(--dim); letter-spacing: 0.6px;
+    }
+    .lang-ref-row { display: flex; gap: 8px; align-items: flex-start; }
+    .ref-k {
+      font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--dim); min-width: 64px; padding-top: 2px;
+    }
+    .ref-v {
+      font-size: 0.78rem; line-height: 1.55; color: var(--text);
+      word-break: break-word; font-family: "Segoe UI", "Noto Sans", sans-serif;
+    }
+    .numeral-chips {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px;
+    }
+    .numeral-chips button {
+      min-width: 28px; height: 28px; padding: 0 6px; border-radius: 6px;
+      border: 1px solid #2a2a3a; background: #14141c; color: var(--text);
+      font-size: 0.85rem; cursor: pointer; font-family: inherit;
+      transition: transform 0.08s ease;
+    }
+    .numeral-chips button:hover { background: #1e1e2a; border-color: var(--accent); }
+    .numeral-chips button:active { transform: scale(0.94); }
+
+    .readings { display: flex; flex-direction: column; gap: 10px; }
+    .reading-group { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .reading-group-h {
+      padding: 6px 10px; font-size: 0.65rem; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--accent2); background: #0f0f14;
+      border-bottom: 1px solid var(--border);
+    }
+    .reading { padding: 8px 10px; border-bottom: 1px solid #1e1e28; }
+    .reading:last-child { border-bottom: none; }
+    .reading-lang {
+      font-size: 0.7rem; color: var(--dim); display: flex; align-items: center;
+      gap: 6px; margin-bottom: 3px;
+    }
+    .reading-text { font-size: 0.82rem; line-height: 1.5; color: var(--text); }
+    .hintline { font-size: 0.75rem; color: var(--dim); font-style: italic; }
+
+    .judgment-block { border-color: #2e2e44; background: #0d0d14; }
+    .verdict-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.6px;
+      padding: 3px 8px; border-radius: 6px; color: #0c0c10;
+    }
+    .badge-gray { background: var(--gray); }
+    .badge-green { background: var(--green); }
+    .badge-amber { background: var(--amber); }
+    .badge-red   { background: var(--red); color: #fff; }
+    .score { font-size: 0.7rem; color: var(--dim); }
+    .scorebar { height: 5px; background: #1e1e28; border-radius: 3px; overflow: hidden; }
+    .scorebar > div {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.35s ease;
+    }
+    .cmp-block { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+    .cmp-line { font-size: 0.73rem; color: var(--dim); line-height: 1.45; }
+    .cmp-k {
+      display: inline-block; min-width: 96px; color: var(--accent2);
+      font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .script-ok { color: var(--green); }
+    .script-warn { color: var(--amber); }
+    .script-bad { color: var(--red); }
+
+    @media (max-width: 800px) {
+      #main { flex-direction: column; }
+      #side { width: 100%; max-height: 55vh; border-left: none; border-top: 1px solid var(--border); }
+      #hud { width: 230px; }
+      #hud-top { display: flex; }
+      #hint { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .btn:active, .btns button:active, .numeral-chips button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="main">
+    <div id="canvas-side">
+      <div id="hud" role="region" aria-label="Writing paper and built letters HUD">
+        <div id="hud-top">
+          <span>HUD · Paper & Letters</span>
+          <button
+            type="button"
+            id="btn-hud-toggle"
+            aria-expanded="true"
+            aria-controls="hud-body"
+            aria-label="Toggle HUD panel">
+            Hide
+          </button>
+        </div>
+        <div id="hud-body">
+          <div id="paper" role="region" aria-label="Writing surface"></div>
+          <div id="labels" role="region" aria-label="Built letters list">
+            <div style="font-size:0.6rem;color:var(--dim);margin-bottom:4px;text-transform:uppercase">7³ core · 8³ shell · 9³ enemy</div>
+            <div id="list" role="listbox" aria-label="Selectable letters"><div style="opacity:0.5">No letters built</div></div>
+          </div>
+          <div id="controls">
+            <button type="button" class="btn" id="btn-build" aria-label="Build nested letters">Build Nested Letters</button>
+            <button type="button" class="btn sec" id="btn-clear-letters" aria-label="Clear letters">Clear Letters</button>
+          </div>
+        </div>
+      </div>
+      <div id="hint" aria-hidden="true">
+        <strong>7³</strong> protected core<br>
+        <strong>8³</strong> protector (alternating border)<br>
+        <strong>9³</strong> outer enemy frame<br>
+        Select a letter, pick a language, write in its native script.
+      </div>
+      <canvas id="c3d" role="img" aria-label="Interactive 3D nested cube letters scene"></canvas>
+    </div>
+
+    <aside id="side" aria-label="Writing, readings, and judgment controls">
+      <div id="side-h">Writing + Cubes + Readings + Judgment</div>
+      <div id="side-b">
+        <div>
+          <label for="input">Writing (standard feature)</label>
+          <textarea id="input" aria-label="Primary writing text" placeholder="Type CAPITAL letters here…">HELLO</textarea>
+        </div>
+        <div class="btns">
+          <button type="button" class="pri" id="btn-print" aria-label="Print text to paper">Print to paper</button>
+          <button type="button" class="sec" id="btn-build2" aria-label="Build 3D letters">Build Letters</button>
+        </div>
+
+        <div>
+          <label for="baseY">Base Y</label>
+          <input type="number" id="baseY" aria-label="Base Y elevation" value="2" />
+        </div>
+
+        <div class="note-block" role="region" aria-label="Multilingual emotional reading editor">
+          <label for="note-lang">Emotional reading · write</label>
+          <div id="note-target" class="note-target empty">Select a letter in the list above</div>
+          <select id="note-lang" aria-label="Reading language"></select>
+
+          <div class="lang-ref" role="region" aria-label="Language script and numerals reference">
+            <div class="lang-ref-h">
+              <span class="script-name" id="ref-script">Latin</span>
+              <span class="dir-badge" id="ref-dir">LTR</span>
+            </div>
+            <div class="lang-ref-row">
+              <span class="ref-k">Alphabet</span>
+              <span class="ref-v" id="ref-alphabet"></span>
+            </div>
+            <div class="lang-ref-row">
+              <span class="ref-k">Numerals</span>
+              <span class="ref-v" id="ref-numerals"></span>
+            </div>
+            <div class="numeral-chips" id="ref-numeral-chips" role="group" aria-label="Native numeral insertion chips"></div>
+          </div>
+
+          <textarea id="note-text" dir="auto" aria-label="Emotional reading text"
+            placeholder="What does this letter mean emotionally, in this language?"></textarea>
+
+          <div class="btns">
+            <select id="note-tone" aria-label="Emotional tone" style="flex:1">
+              <option value="neutral">neutral</option>
+              <option value="warm">warm</option>
+              <option value="tender">tender</option>
+              <option value="hopeful">hopeful</option>
+              <option value="tense">tense</option>
+              <option value="sad">sad</option>
+              <option value="urgent">urgent</option>
+              <option value="cold">cold</option>
+            </select>
+            <button type="button" class="pri" id="btn-save-note" aria-label="Save reading and judge" style="flex:1">Save & judge</button>
+          </div>
+        </div>
+
+        <div class="note-block judgment-block" role="region" aria-label="Live judgment and comparison">
+          <label>Judgment · live comparison</label>
+          <div id="judgment" aria-live="polite">
+            <div class="hintline">Select a letter to judge</div>
+          </div>
+        </div>
+
+        <div role="region" aria-label="Readings grouped by continent">
+          <label>Readings · by continent</label>
+          <div id="readings" class="readings">
+            <div class="hintline">Select a letter to read all perspectives</div>
+          </div>
+        </div>
+
+        <div class="info">
+          <strong>Hierarchy</strong><br>
+          • 7³ = inner core (protected, allocates resources)<br>
+          • 8³ = shell that protects the 7³<br>
+          • 9³ = enemy frame outside the 8³<br>
+          <strong>Reference layer</strong><br>
+          Each language shows its own script, alphabet, and numerals. The judgment layer checks whether your reading is written in the script that language expects.
+        </div>
+
+        <div class="btns">
+          <button type="button" class="sec" id="btn-reset" aria-label="Reset 3D camera">Reset Cam</button>
+          <button type="button" class="dan" id="btn-clear" aria-label="Clear all letters, notes, and text">Clear All</button>
+        </div>
+        <div id="status" role="status" aria-live="polite"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="importmap">
+  {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const PATTERNS = {
+      A: ["  ##  "," #  # "," #  # "," #### "," #  # "," #  # "," #  # "," #  # "],
+      B: [" #### "," #  # "," #  # "," #### "," #  # "," #  # "," #### ","      "],
+      C: ["  ### "," #    "," #    "," #    "," #    "," #    ","  ### ","      "],
+      D: [" #### "," #  # "," #  # "," #  # "," #  # "," #  # "," #### ","      "],
+      E: [" #####"," #    "," #    "," #### "," #    "," #    "," #####","      "],
+      F: [" #####"," #    "," #    "," #### "," #    "," #    "," #    ","      "],
+      G: ["  ### "," #    "," #    "," # ## "," #  # "," #  # ","  ### ","      "],
+      H: [" #  # "," #  # "," #  # "," #### "," #  # "," #  # "," #  # ","      "],
+      I: [" ### ","  #  ","  #  ","  #  ","  #  ","  #  "," ### ","     "],
+      J: ["   ## ","    # ","    # ","    # "," #  # "," #  # ","  ##  ","      "],
+      K: [" #  # "," # #  "," ##   "," #    "," ##   "," # #  "," #  # ","      "],
+      L: [" #    "," #    "," #    "," #    "," #    "," #    "," #####","      "],
+      M: [" #   # "," ## ## "," # # # "," #  #  "," #  #  "," #  #  "," #  #  ","       "],
+      N: [" #  # "," ## # "," # ## "," #  # "," #  # "," #  # "," #  # ","      "],
+      O: ["  ### "," #   #"," #   #"," #   #"," #   #"," #   #","  ### ","      "],
+      P: [" #### "," #  # "," #  # "," #### "," #    "," #    "," #    ","      "],
+      Q: ["  ### "," #   #"," #   #"," #   #"," # # #"," #  # ","  ## #","      "],
+      R: [" #### "," #  # "," #  # "," #### "," # #  "," #  # "," #  # ","      "],
+      S: ["  #### "," #     "," #     ","  ###  ","    #  ","    #  "," ####  ","       "],
+      T: [" ##### ","   #   ","   #   ","   #   ","   #   ","   #   ","   #   ","       "],
+      U: [" #  # "," #  # "," #  # "," #  # "," #  # "," #  # ","  ##  ","      "],
+      V: [" #  # "," #  # "," #  # "," #  # "," #  # ","  ##  ","  ##  ","      "],
+      W: [" #   # "," #   # "," #   # "," # # # "," # # # "," ## ## "," #   # ","       "],
+      X: [" #  # "," #  # ","  ##  ","  ##  ","  ##  "," #  # "," #  # ","      "],
+      Y: [" #  # "," #  # "," #  # ","  ##  ","  #   ","  #   ","  #   ","      "],
+      Z: [" ##### ","    #  ","   #   ","  #    "," #     "," #     "," ##### ","       "]
+    };
+
+    const COLORS = [0x2ecc71,0x3498db,0x9b59b6,0xe74c3c,0xf1c40f,0x1abc9c,0xe67e22,0x00cec9];
+    const BLACK = new THREE.Color(0x111111);
+    const WHITE = new THREE.Color(0xeeeeee);
+    const CORE  = new THREE.Color(0x5a3a1a);
+    const ENEMY = new THREE.Color(0x8b0000);
+
+    const LANGUAGES = [
+      { group: 'Europe', items: [
+        { code: 'en', name: 'English', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'da', name: 'Dansk', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Æ Ø Å',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'de', name: 'Deutsch', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Ä Ö Ü ß',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'fr', name: 'Français', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z É È Ê Ë À Â Ç Î Ï Ô Ù Û Ü Ÿ Œ',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'es', name: 'Español', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z Á É Í Ó Ú Ü',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'it', name: 'Italiano', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z À È É Ì Ò Ù',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'ru', name: 'Русский', script: 'Cyrillic', dir: 'ltr', expected: ['Cyrillic'],
+          alphabet: 'А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я',
+          numerals: '0 1 2 3 4 5 6 7 8 9' }
+      ]},
+      { group: 'Africa', items: [
+        { code: 'af', name: 'Afrikaans', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'sw', name: 'Kiswahili', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'zu', name: 'isiZulu', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'am', name: 'አማርኛ', script: 'Ethiopic', dir: 'ltr', expected: ['Ethiopic'],
+          alphabet: 'አ በ ገ ደ ሀ ወ ዘ ጠ የ ከ ለ መ ነ ሰ ዐ ፈ ጸ ቀ ረ ሸ ተ ኀ ኘ ሓ',
+          numerals: '፩ ፪ ፫ ፬ ፭ ፮ ፯ ፰ ፱ ፲' },
+        { code: 'yo', name: 'Yorùbá', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B D E Ẹ F G GB H I J K L M N O Ọ P R S Ṣ T U W Y',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'ha', name: 'Hausa', script: 'Latin (Boko)', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B Ɓ C D Ɗ E F G H I J K Ƙ L M N O R S T U W Y Ƴ Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' }
+      ]},
+      { group: 'Asia', items: [
+        { code: 'zh', name: '中文', script: 'Han', dir: 'ltr', expected: ['Han'],
+          alphabet: '汉字 — 拼音: ā á ǎ à b p m f d t n l g k h j q x zh ch sh r z c s y w',
+          numerals: '〇 一 二 三 四 五 六 七 八 九 十' },
+        { code: 'hi', name: 'हिन्दी', script: 'Devanagari', dir: 'ltr', expected: ['Devanagari'],
+          alphabet: 'अ आ इ ई उ ऊ ए ऐ ओ औ क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व श ष स ह',
+          numerals: '० १ २ ३ ४ ५ ६ ७ ८ ९' },
+        { code: 'ja', name: '日本語', script: 'Japanese', dir: 'ltr', expected: ['Hiragana','Katakana','Han'],
+          alphabet: 'あ い う え お か き く け こ / ア イ ウ エ オ / 漢字',
+          numerals: '〇 一 二 三 四 五 六 七 八 九 十' },
+        { code: 'ko', name: '한국어', script: 'Hangul', dir: 'ltr', expected: ['Hangul'],
+          alphabet: 'ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ',
+          numerals: '영 일 이 삼 사 오 육 칠 팔 구 십' },
+        { code: 'ar', name: 'العربية', script: 'Arabic', dir: 'rtl', expected: ['Arabic'],
+          alphabet: 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي',
+          numerals: '٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩' },
+        { code: 'fa', name: 'فارسی', script: 'Arabic (Persian)', dir: 'rtl', expected: ['Arabic'],
+          alphabet: 'ا ب پ ت ث ج چ ح خ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ه ی',
+          numerals: '۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹' },
+        { code: 'tr', name: 'Türkçe', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C Ç D E F G Ğ H I İ J K L M N O Ö P R S Ş T U Ü V Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'id', name: 'Bahasa Indonesia', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'vi', name: 'Tiếng Việt', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A Ă Â B C D Đ E Ê G H I K L M N O Ô Ơ P Q R S T U Ư V X Y',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'th', name: 'ไทย', script: 'Thai', dir: 'ltr', expected: ['Thai'],
+          alphabet: 'ก ข ค ง จ ฉ ช ซ ญ ด ต ถ ท ธ น บ ป ผ ฝ พ ฟ ภ ม ย ร ล ว ศ ษ ส ห ฬ อ ฮ',
+          numerals: '๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙' }
+      ]},
+      { group: 'North America', items: [
+        { code: 'en', name: 'English', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'es', name: 'Español', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'fr', name: 'Français', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z É È Ê À Ç',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'nv', name: 'Diné bizaad (Navajo)', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P S T W X Y Z Á É Í Ó Ǫ',
+          numerals: '0 1 2 3 4 5 6 7 8 9' }
+      ]},
+      { group: 'South America', items: [
+        { code: 'pt', name: 'Português', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Á Â Ã À Ç É Ê Í Ó Ô Õ Ú',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'es', name: 'Español', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'qu', name: 'Runasimi (Quechua)', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C CH D E F G H I J K L LL M N Ñ O P Q R S T U W Y',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'gn', name: "Avañe'ẽ (Guaraní)", script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A Ã B C D E Ẽ G G̃ H I Ĩ J K L M MB N ND NG NT Ñ O Õ P R RR S T U Ũ V Y Ỹ',
+          numerals: '0 1 2 3 4 5 6 7 8 9' }
+      ]},
+      { group: 'Oceania', items: [
+        { code: 'en', name: 'English', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'mi', name: 'Te Reo Māori', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A Ā E Ē H I Ī K M N O Ō P R T U Ū W NG WH',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'tpi', name: 'Tok Pisin', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P R S T U V W Y',
+          numerals: '0 1 2 3 4 5 6 7 8 9' }
+      ]},
+      { group: 'Antarctica / Global', items: [
+        { code: 'eo', name: 'Esperanto', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C Ĉ D E F G Ĝ H Ĥ I J Ĵ K L M N O P R S Ŝ T U Ŭ V Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' },
+        { code: 'en', name: 'English', script: 'Latin', dir: 'ltr', expected: ['Latin'],
+          alphabet: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
+          numerals: '0 1 2 3 4 5 6 7 8 9' }
+      ]}
+    ];
+
+    const TONE_COLORS = {
+      neutral: '#8a8a9a', warm: '#f1c40f', tender: '#e84393',
+      hopeful: '#2ecc71', tense: '#e74c3c', sad: '#3498db',
+      urgent: '#e67e22', cold: '#00cec9'
+    };
+    const OPPOSED = {
+      warm:    ['cold','tense','sad'],
+      tender:  ['cold','urgent','tense'],
+      hopeful: ['sad','cold','tense'],
+      cold:    ['warm','tender','hopeful'],
+      tense:   ['warm','tender','hopeful'],
+      sad:     ['hopeful','warm'],
+      urgent:  ['tender','neutral'],
+      neutral: []
+    };
+
+    const LANG_INDEX = {};
+    for (const g of LANGUAGES) {
+      for (const item of g.items) {
+        if (!LANG_INDEX[item.code]) {
+          LANG_INDEX[item.code] = {
+            name: item.name, groups: new Set(),
+            expected: item.expected, alphabet: item.alphabet,
+            numerals: item.numerals, script: item.script, dir: item.dir
+          };
+        }
+        LANG_INDEX[item.code].groups.add(g.group);
+      }
+    }
+    const langName = (code) => (LANG_INDEX[code]?.name || code);
+
+    const SCRIPT_RANGES = {
+      Latin:      /[\u0041-\u024F\u1E00-\u1EFF]/,
+      Cyrillic:   /[\u0400-\u04FF]/,
+      Greek:      /[\u0370-\u03FF]/,
+      Arabic:     /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/,
+      Hebrew:     /[\u0590-\u05FF]/,
+      Devanagari: /[\u0900-\u097F]/,
+      Bengali:    /[\u0980-\u09FF]/,
+      Ethiopic:   /[\u1200-\u137F]/,
+      Thai:       /[\u0E00-\u0E7F]/,
+      Han:        /[\u4E00-\u9FFF\u3400-\u4DBF]/,
+      Hiragana:   /[\u3040-\u309F]/,
+      Katakana:   /[\u30A0-\u30FF]/,
+      Hangul:     /[\uAC00-\uD7AF\u1100-\u11FF]/
+    };
+    function detectScripts(text) {
+      const found = [];
+      for (const [name, re] of Object.entries(SCRIPT_RANGES)) {
+        if (re.test(text)) found.push(name);
+      }
+      return found;
+    }
+    function scriptMatch(text, code) {
+      const lang = LANG_INDEX[code];
+      if (!lang) return { status: 'unknown', detected: [], expected: [] };
+      const detected = detectScripts(text);
+      const expected = lang.expected || [];
+      const matches = detected.filter(s => expected.includes(s));
+      const others  = detected.filter(s => !expected.includes(s));
+      if (!detected.length) return { status: 'empty', detected, expected };
+      if (others.length && !matches.length) return { status: 'mismatch', detected, expected };
+      if (others.length && matches.length) return { status: 'mixed', detected, expected };
+      return { status: 'match', detected, expected };
+    }
+
+    const container = document.getElementById('canvas-side');
+    const hudEl = document.getElementById('hud');
+    const hudToggleBtn = document.getElementById('btn-hud-toggle');
+    let isHudCollapsed = false;
+
+    function setHudCollapsed(collapsed) {
+      isHudCollapsed = Boolean(collapsed);
+      hudEl.classList.toggle('collapsed', isHudCollapsed);
+      hudToggleBtn.setAttribute('aria-expanded', String(!isHudCollapsed));
+      hudToggleBtn.textContent = isHudCollapsed ? 'Show' : 'Hide';
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c0c10);
+    scene.fog = new THREE.Fog(0x0c0c10, 50, 120);
+
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
+    camera.position.set(24, 18, 32);
+
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c3d'), antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !prefersReducedMotion;
+    controls.target.set(0, 7, 0);
+    controls.maxPolarAngle = Math.PI * 0.48;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+    dir.position.set(18, 28, 12);
+    scene.add(dir);
+
+    let grid = new THREE.GridHelper(50, 50, 0x2a2a35, 0x1a1a22);
+    grid.position.y = -0.01;
+    grid.userData.size = 50;
+    scene.add(grid);
+
+    function updateGridSize(spanX) {
+      const targetSize = Math.max(50, Math.ceil((spanX + 24) / 10) * 10);
+      if (grid.userData.size === targetSize) return;
+      scene.remove(grid);
+      grid.geometry.dispose();
+      grid.material.dispose();
+      grid = new THREE.GridHelper(targetSize, targetSize, 0x2a2a35, 0x1a1a22);
+      grid.position.y = -0.01;
+      grid.userData.size = targetSize;
+      scene.add(grid);
+    }
+
+    function resetCameraDefault() {
+      camera.near = 0.1;
+      camera.far = 300;
+      camera.position.set(24, 18, 32);
+      camera.updateProjectionMatrix();
+      controls.target.set(0, 7, 0);
+      controls.maxDistance = 150;
+      scene.fog.near = 50;
+      scene.fog.far = 120;
+      updateGridSize(50);
+      controls.update();
+    }
+
+    function fitCameraToBounds(letterCount, baseY, gap) {
+      if (!letterCount) {
+        resetCameraDefault();
+        return;
+      }
+
+      const startX = -((letterCount - 1) * gap) / 2;
+      const endX = ((letterCount - 1) * gap) / 2;
+      const oz = -4;
+
+      const box = new THREE.Box3(
+        new THREE.Vector3(startX - 1.5, baseY - 1, oz - 1.5),
+        new THREE.Vector3(endX + 8.5, baseY + 9, oz + 8.5)
+      );
+
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const aspect = Math.max(camera.aspect, 0.4);
+      const hFovRad = 2 * Math.atan(Math.tan(fovRad / 2) * aspect);
+
+      const viewDir = new THREE.Vector3(0.42, 0.34, 0.84).normalize();
+      const distY = (size.y * 0.55) / Math.tan(fovRad / 2);
+      const distX = (size.x * 0.58) / Math.tan(hFovRad / 2);
+      const dist = Math.max(distY, distX, 26);
+
+      camera.near = 0.1;
+      camera.far = Math.max(300, dist * 4 + size.x);
+      camera.position.copy(center).addScaledVector(viewDir, dist);
+      camera.updateProjectionMatrix();
+
+      controls.target.copy(center);
+      controls.maxDistance = Math.max(150, dist * 2.5);
+      controls.update();
+
+      scene.fog.near = Math.max(50, dist + size.x * 0.45);
+      scene.fog.far = Math.max(120, dist * 2.2 + size.x * 0.8);
+      updateGridSize(size.x);
+    }
+
+    const geo = new THREE.BoxGeometry(0.88, 0.88, 0.88);
+    let allMeshes = [];
+    const buckets = new Map();
+    const dummy = new THREE.Object3D();
+    let lastBuildState = null;
+
+    function clearAllMeshes() {
+      buckets.clear();
+      for (const m of allMeshes) {
+        scene.remove(m);
+        if (typeof m.dispose === 'function') m.dispose();
+        if (m.material) {
+          if (Array.isArray(m.material)) {
+            m.material.forEach(mat => mat.dispose());
+          } else {
+            m.material.dispose();
+          }
+        }
+      }
+      allMeshes = [];
+      lastBuildState = null;
+    }
+
+    function addCube(x, y, z, color) {
+      const hex = color instanceof THREE.Color ? color.getHex() : color;
+      if (!buckets.has(hex)) buckets.set(hex, []);
+      buckets.get(hex).push({ x, y, z });
+    }
+
+    function flushBuckets() {
+      for (const [hex, positions] of buckets) {
+        if (!positions.length) continue;
+        const mat = new THREE.MeshStandardMaterial({
+          color: hex,
+          roughness: 0.5,
+          metalness: 0.08
+        });
+        const mesh = new THREE.InstancedMesh(geo, mat, positions.length);
+
+        for (let i = 0; i < positions.length; i++) {
+          const p = positions[i];
+          dummy.position.set(p.x, p.y + 0.5, p.z);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(i, dummy.matrix);
+        }
+
+        mesh.instanceMatrix.needsUpdate = true;
+        scene.add(mesh);
+        allMeshes.push(mesh);
+      }
+      buckets.clear();
+    }
+
+    function buildNestedLetter(ch, originX, baseY, originZ, colorHex) {
+      const pat = PATTERNS[ch];
+      if (!pat) return;
+      const letterColor = new THREE.Color(colorHex);
+
+      for (let y = 1; y <= 6; y++)
+        for (let x = 1; x <= 6; x++)
+          for (let z = 1; z <= 6; z++)
+            if ((x + y + z) % 3 === 0) addCube(originX + x, baseY + y, originZ + z, CORE);
+
+      for (let row = 0; row < 8; row++) {
+        const line = pat[row] || "        ";
+        const angle = (row / 7) * Math.PI * 0.6;
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        const cx = 3.5, cz = 3.5;
+        for (let col = 0; col < Math.min(line.length, 8); col++) {
+          if (line[col] !== '#') continue;
+          const dx = col - cx, dz = 3.5 - cz;
+          const rx = cx + dx * cos - dz * sin;
+          const rz = cz + dx * sin + dz * cos;
+          addCube(originX + rx, baseY + row, originZ + rz, letterColor);
+        }
+      }
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) {
+          const alt1 = ((i + j) % 2 === 0) ? BLACK : WHITE;
+          const alt2 = ((i + j) % 2 === 0) ? WHITE : BLACK;
+          addCube(originX + i, baseY + 0, originZ + j, alt1);
+          addCube(originX + i, baseY + 7, originZ + j, alt1);
+          addCube(originX + 0, baseY + i, originZ + j, alt2);
+          addCube(originX + 7, baseY + i, originZ + j, alt2);
+          addCube(originX + j, baseY + i, originZ + 0, alt2);
+          addCube(originX + j, baseY + i, originZ + 7, alt2);
+        }
+      }
+      for (let t = 0; t < 8; t++) {
+        addCube(originX + t, baseY + t, originZ + 0, WHITE);
+        addCube(originX + t, baseY + t, originZ + 7, WHITE);
+        addCube(originX + 0, baseY + t, originZ + t, WHITE);
+        addCube(originX + 7, baseY + t, originZ + t, WHITE);
+      }
+
+      for (const ex of [-1, 8])
+        for (const ey of [-1, 8])
+          for (const ez of [-1, 8])
+            addCube(originX + ex, baseY + ey, originZ + ez, ENEMY);
+      for (let t = 0; t < 9; t += 4) {
+        addCube(originX - 1, baseY + t, originZ - 1, ENEMY);
+        addCube(originX + 8, baseY + t, originZ + 8, ENEMY);
+        addCube(originX - 1, baseY + t, originZ + 8, ENEMY);
+        addCube(originX + 8, baseY + t, originZ - 1, ENEMY);
+      }
+    }
+
+    let builtLetters = [];
+    let notes = {};
+    let selectedIndex = null;
+    const STORAGE_KEY = 'nested-readings-v2';
+
+    function saveNotes() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ letters: builtLetters, notes })); } catch (e) {}
+    }
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.letters) && data.notes && typeof data.notes === 'object') {
+          builtLetters = data.letters; notes = data.notes;
+        }
+      } catch (e) {}
+    }
+
+    function dominant(arr) {
+      if (!arr.length) return '—';
+      const c = {};
+      arr.forEach(t => c[t] = (c[t] || 0) + 1);
+      return Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+    }
+    function toneVerdict(tones) {
+      const uniq = [...new Set(tones)];
+      if (uniq.length === 0) return 'unread';
+      if (uniq.length === 1) return 'convergent';
+      for (let i = 0; i < uniq.length; i++)
+        for (let j = i + 1; j < uniq.length; j++)
+          if ((OPPOSED[uniq[i]] || []).includes(uniq[j]) ||
+              (OPPOSED[uniq[j]] || []).includes(uniq[i])) return 'conflicted';
+      return 'divergent';
+    }
+    function continentTones(entry) {
+      const map = {};
+      for (const code in entry) {
+        const meta = LANG_INDEX[code];
+        if (!meta) continue;
+        for (const g of meta.groups) (map[g] = map[g] || []).push(entry[code].tone);
+      }
+      return map;
+    }
+    function wordTones() {
+      const all = [];
+      for (const i in notes) for (const code in notes[i]) all.push(notes[i][code].tone);
+      return all;
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => (
+        { '&':'&','<':'<','>':'>','"':'"',"'":''' }[c]
+      ));
+    }
+
+    function renderReference() {
+      const code = langSelect.value;
+      const lang = LANG_INDEX[code];
+      if (!lang) return;
+      document.getElementById('ref-script').textContent = lang.script;
+      document.getElementById('ref-dir').textContent = lang.dir.toUpperCase();
+      document.getElementById('ref-alphabet').textContent = lang.alphabet;
+      document.getElementById('ref-numerals').textContent = lang.numerals;
+
+      const chips = document.getElementById('ref-numeral-chips');
+      chips.innerHTML = '';
+      const numList = lang.numerals.split(/\s+/).filter(Boolean);
+      numList.forEach(n => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = n;
+        b.title = `Insert ${n}`;
+        b.setAttribute('aria-label', `Insert native numeral ${n}`);
+        b.addEventListener('click', () => insertAtCursor(document.getElementById('note-text'), n));
+        chips.appendChild(b);
+      });
+    }
+
+    function insertAtCursor(textarea, text) {
+      const start = textarea.selectionStart || 0;
+      const end = textarea.selectionEnd || 0;
+      textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+      textarea.selectionStart = textarea.selectionEnd = start + text.length;
+      textarea.focus();
+      textarea.dispatchEvent(new Event('input'));
+    }
+
+    const langSelect = document.getElementById('note-lang');
+    for (const g of LANGUAGES) {
+      const og = document.createElement('optgroup');
+      og.label = g.group;
+      for (const item of g.items) {
+        const o = document.createElement('option');
+        o.value = item.code;
+        o.textContent = item.name + '  ·  ' + item.script;
+        og.appendChild(o);
+      }
+      langSelect.appendChild(og);
+    }
+    langSelect.value = 'en';
+
+    function renderList() {
+      const list = document.getElementById('list');
+      if (!builtLetters.length) {
+        list.innerHTML = '<div style="opacity:0.5">No letters built</div>';
+        return;
+      }
+      list.innerHTML = '';
+      builtLetters.forEach((ch, i) => {
+        const col = COLORS[i % COLORS.length];
+        const row = document.createElement('div');
+        const isSel = i === selectedIndex;
+        row.className = `row${isSel ? ' selected' : ''}`;
+        row.dataset.index = i;
+        row.setAttribute('role', 'option');
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('aria-selected', String(isSel));
+        row.setAttribute('aria-label', `Letter ${ch} at position ${i}`);
+        const entry = notes[i] || {};
+        const dots = Object.keys(entry).map(code =>
+          `<span class="tone" title="${escapeHtml(langName(code))}" style="background:${TONE_COLORS[entry[code].tone] || TONE_COLORS.neutral}"></span>`
+        ).join('');
+        row.innerHTML = `
+          <span class="swatch" style="background:#${(col>>>0).toString(16).padStart(6,'0')}"></span>
+          <strong>${ch}</strong>
+          <span style="color:var(--dim);font-size:0.65rem">7³←8³←9³</span>
+          <span class="dots">${dots}</span>`;
+        list.appendChild(row);
+      });
+    }
+
+    function loadNoteIntoEditor() {
+      const target = document.getElementById('note-target');
+      if (selectedIndex === null || !builtLetters[selectedIndex]) {
+        target.textContent = 'Select a letter in the list above';
+        target.classList.add('empty');
+        document.getElementById('note-text').value = '';
+        renderReference();
+        return;
+      }
+      target.textContent = `Letter ${builtLetters[selectedIndex]} · position ${selectedIndex}`;
+      target.classList.remove('empty');
+      const lang = langSelect.value;
+      const n = (notes[selectedIndex] || {})[lang];
+      document.getElementById('note-text').value = n?.text || '';
+      document.getElementById('note-tone').value = n?.tone || 'neutral';
+      renderReference();
+    }
+
+    function renderReadings() {
+      const el = document.getElementById('readings');
+      if (selectedIndex === null || !builtLetters[selectedIndex]) {
+        el.innerHTML = '<div class="hintline">Select a letter to read all perspectives</div>';
+        return;
+      }
+      const entry = notes[selectedIndex] || {};
+      const codes = Object.keys(entry);
+      if (!codes.length) {
+        el.innerHTML = `<div class="hintline">No readings yet for “${escapeHtml(builtLetters[selectedIndex])}”</div>`;
+        return;
+      }
+      const byGroup = {};
+      for (const code of codes) {
+        const meta = LANG_INDEX[code];
+        if (!meta) continue;
+        for (const g of meta.groups) (byGroup[g] = byGroup[g] || []).push({ code, meta, note: entry[code] });
+      }
+      el.innerHTML = Object.keys(byGroup).map(g => `
+        <div class="reading-group">
+          <div class="reading-group-h">${escapeHtml(g)}</div>
+          ${byGroup[g].map(({ meta, note }) => `
+            <div class="reading" dir="auto">
+              <div class="reading-lang">
+                ${escapeHtml(meta.name)}
+                <span style="color:#444;font-size:0.6rem">${escapeHtml(meta.script)}</span>
+                <span class="tone" style="background:${TONE_COLORS[note.tone] || TONE_COLORS.neutral}"></span>
+              </div>
+              <div class="reading-text">${escapeHtml(note.text)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderJudgment() {
+      const el = document.getElementById('judgment');
+      if (selectedIndex === null || !builtLetters[selectedIndex]) {
+        el.innerHTML = '<div class="hintline">Select a letter to judge</div>';
+        return;
+      }
+      const entry = notes[selectedIndex] || {};
+      const tones = Object.values(entry).map(n => n.tone);
+      const uniq = [...new Set(tones)];
+      const verdict = toneVerdict(tones);
+      const continents = continentTones(entry);
+      const contKeys = Object.keys(continents);
+
+      const coverage = Math.min(1, contKeys.length / 7);
+      const agreement = tones.length === 0 ? 0 : Math.max(0.2, 1 - (uniq.length - 1) * 0.25);
+      const depth = Math.min(1, tones.length / 5);
+      const score = Math.round(coverage * 30 + agreement * 40 + depth * 30);
+
+      const wordAll = wordTones();
+      const wordDom = dominant(wordAll);
+      const letterDom = dominant(tones);
+      let alignment = 'not enough readings to align';
+      if (wordAll.length && tones.length) {
+        alignment = wordDom === letterDom
+          ? `aligned with the word (dominant: ${wordDom})`
+          : `outlier — word reads ${wordDom}, this letter reads ${letterDom}`;
+      }
+
+      const contDoms = contKeys.map(g => dominant(continents[g]));
+      const contUniq = [...new Set(contDoms)];
+      let crossVerdict;
+      if (contKeys.length < 2) crossVerdict = 'needs ≥2 continents to compare';
+      else if (contUniq.length === 1) crossVerdict = `continents agree (${contUniq[0]})`;
+      else crossVerdict = `continents diverge: ${contUniq.join(' / ')}`;
+
+      const badgeClass = {
+        unread: 'badge-gray', convergent: 'badge-green',
+        divergent: 'badge-amber', conflicted: 'badge-red'
+      }[verdict];
+
+      const contLines = contKeys.map(g => {
+        const t = continents[g];
+        return `<div class="cmp-line"><span class="cmp-k">${escapeHtml(g)}</span>` +
+               `${t.length} reading${t.length > 1 ? 's' : ''} · ${dominant(t)} · ${toneVerdict(t)}</div>`;
+      }).join('');
+
+      const curLang = langSelect.value;
+      const curText = (entry[curLang]?.text) || '';
+      const sm = scriptMatch(curText, curLang);
+      const scriptClass = { match: 'script-ok', mixed: 'script-warn', mismatch: 'script-bad' }[sm.status] || '';
+      const scriptLabel = {
+        match: 'written in expected script',
+        mixed: 'mixed scripts detected',
+        mismatch: 'written in the wrong script',
+        empty: 'no reading yet',
+        unknown: 'unknown language'
+      }[sm.status] || sm.status;
+      const detected = sm.detected.length ? sm.detected.join(', ') : '—';
+      const expected = sm.expected.length ? sm.expected.join(' / ') : '—';
+
+      el.innerHTML = `
+        <div class="verdict-row">
+          <span class="badge ${badgeClass}">${verdict.toUpperCase()}</span>
+          <span class="score">understanding ${score}/100</span>
+        </div>
+        <div class="scorebar"><div style="width:${score}%"></div></div>
+        <div class="cmp-block">
+          <div class="cmp-line"><span class="cmp-k">Tones</span>${uniq.length ? uniq.join(', ') : '—'}</div>
+          <div class="cmp-line"><span class="cmp-k">Continents</span>${contKeys.length ? contKeys.join(', ') : '—'}</div>
+          <div class="cmp-line"><span class="cmp-k">Cross-continent</span>${crossVerdict}</div>
+          <div class="cmp-line"><span class="cmp-k">Word alignment</span>${alignment}</div>
+          <div class="cmp-line"><span class="cmp-k">Script</span>
+            <span class="${scriptClass}">${escapeHtml(scriptLabel)}</span>
+            <span style="color:#444"> · detected: ${escapeHtml(detected)} · expected: ${escapeHtml(expected)}</span>
+          </div>
+        </div>
+        ${contLines ? `<div class="cmp-block">${contLines}</div>` : ''}
+        <div id="draft-judge" class="cmp-line hintline">Draft will be judged as you type</div>
+      `;
+      judgeDraft();
+    }
+
+    function judgeDraft() {
+      const el = document.getElementById('draft-judge');
+      if (!el || selectedIndex === null) return;
+      const draftTone = document.getElementById('note-tone').value;
+      const draftText = document.getElementById('note-text').value.trim();
+      const lang = document.getElementById('note-lang').value;
+      if (!draftText) { el.textContent = 'Draft will be judged as you type'; return; }
+
+      const entry = notes[selectedIndex] || {};
+      const existing = Object.entries(entry)
+        .filter(([code]) => code !== lang)
+        .map(([, n]) => n.tone);
+
+      const sm = scriptMatch(draftText, lang);
+      const scriptMsg = {
+        match: 'script matches',
+        mixed: 'script mixed',
+        mismatch: 'script mismatch',
+        empty: ''
+      }[sm.status] || '';
+
+      let toneMsg;
+      if (!existing.length) {
+        toneMsg = `Draft (${draftTone}) — first reading for this letter`;
+      } else {
+        const v = toneVerdict([...existing, draftTone]);
+        if (v === 'conflicted') toneMsg = `Draft (${draftTone}) CONFLICTS with existing readings`;
+        else if (v === 'divergent') toneMsg = `Draft (${draftTone}) adds nuance — DIVERGENT`;
+        else toneMsg = `Draft (${draftTone}) agrees — CONVERGENT`;
+      }
+      el.textContent = scriptMsg ? `${toneMsg} · ${scriptMsg}` : toneMsg;
+    }
+
+    function refreshPanels() {
+      renderList();
+      renderReadings();
+      renderJudgment();
+    }
+
+    function selectLetterIndex(idx) {
+      if (Number.isNaN(idx) || idx < 0 || idx >= builtLetters.length) return;
+      selectedIndex = idx;
+      refreshPanels();
+      loadNoteIntoEditor();
+    }
+
+    function buildAll(text, baseY) {
+      clearAllMeshes();
+      const clean = (text || '').toUpperCase().replace(/[^A-Z]/g, '');
+      if (!clean) {
+        resetCameraDefault();
+        setStatus('No capital letters found');
+        return;
+      }
+
+      builtLetters = clean.split('');
+      notes = {};
+      selectedIndex = null;
+      saveNotes();
+
+      const gap = 12;
+      const startX = -((clean.length - 1) * gap) / 2;
+      for (let i = 0; i < clean.length; i++) {
+        buildNestedLetter(clean[i], startX + i * gap, baseY, -4, COLORS[i % COLORS.length]);
+      }
+      flushBuckets();
+      lastBuildState = { count: clean.length, baseY, gap };
+      fitCameraToBounds(clean.length, baseY, gap);
+      refreshPanels();
+      loadNoteIntoEditor();
+      setStatus(`Built ${clean.length} nested letters — click one to add readings`);
+    }
+
+    function setStatus(msg) {
+      document.getElementById('status').textContent = msg;
+      clearTimeout(setStatus.t);
+      setStatus.t = setTimeout(() => document.getElementById('status').textContent = '', 4000);
+    }
+
+    hudToggleBtn.addEventListener('click', () => {
+      setHudCollapsed(!isHudCollapsed);
+    });
+
+    const paper = document.getElementById('paper');
+    document.getElementById('btn-print').addEventListener('click', () => {
+      paper.textContent = document.getElementById('input').value.toUpperCase();
+      setStatus('Written to paper');
+    });
+
+    function doBuild() {
+      const t = paper.textContent || document.getElementById('input').value;
+      const y = parseInt(document.getElementById('baseY').value) || 2;
+      buildAll(t, y);
+    }
+    document.getElementById('btn-build').addEventListener('click', doBuild);
+    document.getElementById('btn-build2').addEventListener('click', doBuild);
+
+    document.getElementById('btn-clear-letters').addEventListener('click', () => {
+      clearAllMeshes();
+      resetCameraDefault();
+      builtLetters = []; notes = {}; selectedIndex = null;
+      saveNotes(); refreshPanels(); loadNoteIntoEditor();
+      setStatus('Letters cleared');
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      clearAllMeshes();
+      resetCameraDefault();
+      builtLetters = []; notes = {}; selectedIndex = null;
+      paper.textContent = '';
+      document.getElementById('input').value = '';
+      saveNotes(); refreshPanels(); loadNoteIntoEditor();
+      setStatus('Everything cleared');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (lastBuildState) {
+        fitCameraToBounds(lastBuildState.count, lastBuildState.baseY, lastBuildState.gap);
+      } else {
+        resetCameraDefault();
+      }
+    });
+
+    const listEl = document.getElementById('list');
+    listEl.addEventListener('click', (e) => {
+      const row = e.target.closest('.row');
+      if (!row || row.dataset.index === undefined) return;
+      selectLetterIndex(parseInt(row.dataset.index, 10));
+    });
+
+    listEl.addEventListener('keydown', (e) => {
+      const row = e.target.closest('.row');
+      if (!row || row.dataset.index === undefined) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectLetterIndex(parseInt(row.dataset.index, 10));
+      }
+    });
+
+    langSelect.addEventListener('change', () => {
+      loadNoteIntoEditor();
+      renderReference();
+      renderJudgment();
+    });
+
+    document.getElementById('note-text').addEventListener('input', judgeDraft);
+    document.getElementById('note-tone').addEventListener('change', judgeDraft);
+
+    document.getElementById('btn-save-note').addEventListener('click', () => {
+      if (selectedIndex === null) { setStatus('Select a letter first'); return; }
+      const lang = langSelect.value;
+      const text = document.getElementById('note-text').value.trim();
+      const tone = document.getElementById('note-tone').value;
+      if (!text) {
+        if (notes[selectedIndex]) delete notes[selectedIndex][lang];
+      } else {
+        notes[selectedIndex] = notes[selectedIndex] || {};
+        notes[selectedIndex][lang] = { text, tone };
+      }
+      saveNotes();
+      refreshPanels();
+      setStatus(`Saved ${langName(lang)} reading — judged`);
+    });
+
+    function resize() {
+      const w = container.clientWidth, h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    (function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+
+    loadNotes();
+    renderReference();
+    if (builtLetters.length) {
+      const y = parseInt(document.getElementById('baseY').value) || 2;
+      const gap = 12;
+      const startX = -((builtLetters.length - 1) * gap) / 2;
+      for (let i = 0; i < builtLetters.length; i++) {
+        buildNestedLetter(builtLetters[i], startX + i * gap, y, -4, COLORS[i % COLORS.length]);
+      }
+      flushBuckets();
+      lastBuildState = { count: builtLetters.length, baseY: y, gap };
+      fitCameraToBounds(builtLetters.length, y, gap);
+      refreshPanels();
+      setStatus('Restored previous letters + readings');
+    } else {
+      setStatus('Ready — write, print, build, then click a letter to add readings');
+    }
+  </script>
+</body>
+</html>
